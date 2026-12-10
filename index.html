@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Harmonium — play a harmonium in your browser</title>
+<title>Harmonium, piano, guitar, bass, flute, tabla and drums — play in your browser</title>
 <meta name="description" content="A browser harmonium: play with your keyboard or touch, Sa Re Ga Ma Pa Dha Ni with English or Bengali labels, several scales, sustain, drone and WAV recording. No upload, works offline.">
 <meta name="theme-color" content="#1b120d">
 
@@ -63,6 +63,12 @@ button { background: none; border: 0; cursor: pointer; padding: 0; }
 .seg { display: inline-flex; border: 1px solid rgba(255,255,255,.14); border-radius: 999px; overflow: hidden; margin-right: 8px; }
 .seg button { background: transparent; border: 0; color: #b9a184; font: inherit; font-size: 12px; padding: 6px 11px; cursor: pointer; line-height: 1; }
 .seg button.on { background: #d9b46a; color: #241708; font-weight: 600; }
+.instbar { display: flex; gap: 8px; overflow-x: auto; padding: 10px clamp(12px,3vw,28px) 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.instbar::-webkit-scrollbar { display: none; }
+.inst-chip { flex: 0 0 auto; display: flex; align-items: center; gap: 7px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.12); color: #cbb79a; font: inherit; font-size: 13.5px; padding: 9px 14px; border-radius: 999px; cursor: pointer; transition: .16s; white-space: nowrap; }
+.inst-chip:hover { color: #f4e6cf; border-color: rgba(255,255,255,.24); }
+.inst-chip[aria-selected="true"] { background: linear-gradient(180deg,#f0cf8a,#d9b46a); border-color: #d9b46a; color: #241708; font-weight: 650; }
+.inst-chip .in-hi { font-size: 11px; opacity: .65; }
 .icon-btn {
   width: 34px; height: 34px;
   border-radius: 50%;
@@ -247,6 +253,7 @@ body.script-bn .dis-bn { font-family: "Noto Bengali", "Noto Sans Bengali", syste
 .key.white .prim { font-size: clamp(15px, 2.1vw, 21px); line-height: 1; font-weight: 600; }
 .key.white .sec { font-size: 9.5px; letter-spacing: .06em; text-transform: uppercase; color: #8a7457; }
 body.script-bn .key .prim { font-family: "Noto Bengali", "Noto Sans Bengali", system-ui, sans-serif; }
+.key.black.muted { opacity: .35; }
 .key.black {
   height: 58%;
   background: linear-gradient(180deg, #3a2a20 0%, #1a110b 70%, #0d0805 100%);
@@ -392,6 +399,14 @@ body.script-bn .key .prim { font-family: "Noto Bengali", "Noto Sans Bengali", sy
   font-display: swap;
 }
 
+/* percussion pads */
+.pads { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; padding: 6px 2px 2px; width: 100%; }
+.pad { position: relative; aspect-ratio: 1.35 / 1; border-radius: 14px; border: 1px solid rgba(255,255,255,.14); background: linear-gradient(180deg, #2c211a, #191210); color: #f0e2ca; font: inherit; cursor: pointer; display: grid; place-items: center; gap: 2px; box-shadow: 0 6px 0 #0b0705, 0 10px 18px rgba(0,0,0,.45); transition: transform .06s, box-shadow .06s; }
+.pad:active, .pad.down { transform: translateY(4px); box-shadow: 0 2px 0 #0b0705, 0 4px 10px rgba(0,0,0,.5); background: linear-gradient(180deg, #4a3524, #2a1d14); }
+.pad-name { font-size: clamp(14px, 1.6vw, 18px); font-weight: 650; letter-spacing: .01em; }
+.pad-key { font-size: 10.5px; letter-spacing: .12em; color: #b79c74; }
+@media (max-width: 560px) { .pads { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
 </style>
 </head>
 <body>
@@ -410,6 +425,8 @@ body.script-bn .key .prim { font-family: "Noto Bengali", "Noto Sans Bengali", sy
     <span class="dot"></span><span id="recLabel">Record</span>
   </button>
 </header>
+
+<nav class="instbar" id="instBar" aria-label="Instrument"></nav>
 
 <main class="stage">
   <div class="display" aria-hidden="true">
@@ -430,11 +447,11 @@ body.script-bn .key .prim { font-family: "Noto Bengali", "Noto Sans Bengali", sy
       <label class="glabel" for="sus">Sustain</label>
       <input id="sus" class="slider" type="range" min="0" max="100" value="38">
     </div>
-    <div class="group">
+    <div class="group" id="droneGroup">
       <span class="glabel">Drone</span>
       <button class="toggle" id="droneBtn" type="button" aria-pressed="false">Off</button>
     </div>
-    <div class="group octave">
+    <div class="group octave" id="octGroup">
       <span class="glabel">Octave</span>
       <div class="oct">
         <button class="step" id="octDown" type="button" aria-label="Octave down">−</button>
@@ -446,7 +463,7 @@ body.script-bn .key .prim { font-family: "Noto Bengali", "Noto Sans Bengali", sy
 
   <div class="instrument">
     <div class="bellows" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
-    <div class="keyboard" id="keyboard" aria-label="Harmonium keyboard"></div>
+    <div class="keyboard" id="keyboard" aria-label="Instrument keyboard"></div>
     <div class="keybed-foot">
       <span class="hint" id="hint">Play with your keyboard: <kbd>Z</kbd><kbd>X</kbd><kbd>C</kbd>… lower octave, <kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd>… upper octave</span>
       <span class="swara" id="swaraNow">—</span>
@@ -479,22 +496,40 @@ body.script-bn .key .prim { font-family: "Noto Bengali", "Noto Sans Bengali", sy
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script type="module">
-/* Reed-organ synthesis: three detuned saws through a low-pass, a soft attack,
-   and a release that follows the sustain control. Plus a WAV recorder tap. */
+/* Multi-instrument synth engine: harmonium, piano, guitar, bass, flute,
+   tabla and drums. One AudioContext, one master bus, one recorder tap, so
+   switching instruments never interrupts a recording. */
 
 const A4 = 440;
 const midiToFreq = (m) => A4 * Math.pow(2, (m - 69) / 12);
+
+const INSTRUMENTS = [
+  { id: "harmonium", name: "Harmonium", hindi: "হারমোনিয়াম", kind: "swara", drone: true },
+  { id: "piano", name: "Piano", hindi: "পিয়ানো", kind: "swara" },
+  { id: "guitar", name: "Guitar", hindi: "গিটার", kind: "swara" },
+  { id: "bass", name: "Bass", hindi: "বেস", kind: "swara" },
+  { id: "flute", name: "Flute", hindi: "বাঁশি", kind: "swara" },
+  { id: "tabla", name: "Tabla", hindi: "তবলা", kind: "hits",
+    hits: ["Dha", "Dhin", "Ta", "Tin", "Ge", "Ke", "Na", "Tun"] },
+  { id: "drums", name: "Drums", hindi: "ড্রামস", kind: "hits",
+    hits: ["Kick", "Snare", "Hat", "Open hat", "Tom low", "Tom high", "Clap", "Rim"] },
+];
+
+const instrumentById = (id) => INSTRUMENTS.find((i) => i.id === id) || INSTRUMENTS[0];
 
 class HarmoniumEngine {
   constructor() {
     this.ctx = null;
     this.master = null;
+    this.bus = null;
     this.voices = new Map();
     this.volume = 0.72;
     this.sustain = 0.38;
+    this.instrument = "harmonium";
     this.droneOn = false;
     this.droneNodes = [];
     this.rec = null;
+    this.noise = null;
   }
 
   async start() {
@@ -515,65 +550,282 @@ class HarmoniumEngine {
     this.master.connect(comp);
     comp.connect(this.ctx.destination);
     this.bus = comp;
+    this.noise = this.makeNoise(2);
     if (this.ctx.state !== "running") await this.ctx.resume();
   }
 
-  gainValue() {
-    return Math.pow(this.volume, 1.6) * 0.9;
+  makeNoise(seconds) {
+    const len = Math.floor(this.ctx.sampleRate * seconds);
+    const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i += 1) d[i] = Math.random() * 2 - 1;
+    return buf;
   }
+
+  noiseSource(t, dur) {
+    const src = this.ctx.createBufferSource();
+    src.buffer = this.noise;
+    src.loop = true;
+    src.start(t);
+    src.stop(t + dur + 0.05);
+    return src;
+  }
+
+  gainValue() { return Math.pow(this.volume, 1.6) * 0.9; }
 
   setVolume(v) {
     this.volume = v;
     if (this.master) this.master.gain.setTargetAtTime(this.gainValue(), this.ctx.currentTime, 0.03);
   }
 
-  setSustain(v) {
-    this.sustain = v;
+  setSustain(v) { this.sustain = v; }
+
+  releaseTime() { return 0.06 + this.sustain * 1.5; }
+
+  setInstrument(id) {
+    if (id === this.instrument) return;
+    this.allOff();
+    if (this.droneOn) this.setDrone(false, 60);
+    this.instrument = id;
   }
 
-  releaseTime() {
-    return 0.06 + this.sustain * 1.5;
-  }
+  /* ── voices ── */
 
-  noteOn(midi) {
-    if (!this.ctx || this.voices.has(midi)) return;
+  noteOn(midi, velocity = 1) {
+    if (!this.ctx) return;
+    const inst = instrumentById(this.instrument);
+    if (inst.kind === "hits") { this.hit(midi, inst); return; }
+    if (this.voices.has(midi)) return;
     const t = this.ctx.currentTime;
     const f = midiToFreq(midi);
+    const build = { harmonium: this.vHarmonium, piano: this.vPiano, guitar: this.vGuitar, bass: this.vBass, flute: this.vFlute }[this.instrument];
+    if (!build) return;
+    const voice = build.call(this, f, midi, t, velocity);
+    if (voice) this.voices.set(midi, voice);
+  }
+
+  vHarmonium(f, midi, t, vel) {
     const out = this.ctx.createGain();
     out.gain.value = 0;
     const filter = this.ctx.createBiquadFilter();
     filter.type = "lowpass";
     filter.frequency.value = Math.min(5200, 1500 + f * 2.2);
     filter.Q.value = 0.8;
-
     const oscs = [];
     const mk = (type, ratio, detune, level) => {
       const o = this.ctx.createOscillator();
-      o.type = type;
-      o.frequency.value = f * ratio;
-      o.detune.value = detune;
-      const g = this.ctx.createGain();
-      g.gain.value = level;
-      o.connect(g);
-      g.connect(filter);
-      o.start(t);
-      oscs.push(o);
-      return o;
+      o.type = type; o.frequency.value = f * ratio; o.detune.value = detune;
+      const g = this.ctx.createGain(); g.gain.value = level;
+      o.connect(g); g.connect(filter); o.start(t); oscs.push(o);
     };
     mk("sawtooth", 1, -5, 0.5);
     mk("sawtooth", 1, 6, 0.42);
     mk("square", 2, 2, 0.09);
     mk("triangle", 0.5, 0, 0.12);
-
-    filter.connect(out);
-    out.connect(this.master);
-
-    const peak = 0.2;
+    filter.connect(out); out.connect(this.master);
+    const peak = 0.2 * vel;
     out.gain.setValueAtTime(0, t);
     out.gain.linearRampToValueAtTime(peak, t + 0.022);
     out.gain.setTargetAtTime(peak * 0.82, t + 0.05, 0.25);
+    return { out, filter, oscs, kind: "harmonium" };
+  }
 
-    this.voices.set(midi, { out, filter, oscs });
+  vPiano(f, midi, t, vel) {
+    const out = this.ctx.createGain();
+    out.gain.value = 0;
+    out.connect(this.master);
+    const parts = [[1, 0.55], [2.01, 0.2], [3.02, 0.09], [4.05, 0.045], [5.1, 0.02]];
+    const oscs = [];
+    const decay = Math.max(0.9, 4.2 - (midi - 36) * 0.045);
+    parts.forEach(([ratio, level]) => {
+      const o = this.ctx.createOscillator();
+      o.type = "sine";
+      o.frequency.value = f * ratio;
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(level * vel * 0.5, t + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + decay / (1 + ratio * 0.35));
+      o.connect(g); g.connect(out); o.start(t); o.stop(t + decay + 0.2);
+      oscs.push(o);
+    });
+    // hammer thump
+    const n = this.noiseSource(t, 0.05);
+    const nf = this.ctx.createBiquadFilter();
+    nf.type = "bandpass"; nf.frequency.value = Math.min(4000, f * 4); nf.Q.value = 1.2;
+    const ng = this.ctx.createGain();
+    ng.gain.setValueAtTime(0.08 * vel, t);
+    ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+    n.connect(nf); nf.connect(ng); ng.connect(out);
+    return { out, oscs, kind: "piano" };
+  }
+
+  vGuitar(f, midi, t, vel) {
+    const out = this.ctx.createGain();
+    out.gain.value = 0;
+    out.connect(this.master);
+    // Karplus-Strong: noise burst into a filtered delay loop
+    const delay = this.ctx.createDelay(1);
+    delay.delayTime.value = 1 / f;
+    const fb = this.ctx.createGain();
+    fb.gain.value = 0.984;
+    const lp = this.ctx.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.value = Math.min(6000, 2200 + f * 2);
+    const body = this.ctx.createBiquadFilter();
+    body.type = "peaking"; body.frequency.value = 220; body.gain.value = 4; body.Q.value = 1;
+    delay.connect(lp); lp.connect(fb); fb.connect(delay);
+    delay.connect(body); body.connect(out);
+    const burst = this.noiseSource(t, 0.02);
+    const bg = this.ctx.createGain();
+    bg.gain.setValueAtTime(0.9 * vel, t);
+    bg.gain.exponentialRampToValueAtTime(0.0001, t + 0.02);
+    burst.connect(bg); bg.connect(delay);
+    out.gain.setValueAtTime(0.22, t);
+    out.gain.setTargetAtTime(0, t + 0.05, 1.1);
+    return { out, oscs: [], nodes: [delay, fb, lp, body], kind: "guitar" };
+  }
+
+  vBass(f, midi, t, vel) {
+    const out = this.ctx.createGain();
+    out.gain.value = 0;
+    const lp = this.ctx.createBiquadFilter();
+    lp.type = "lowpass"; lp.frequency.value = 420; lp.Q.value = 3;
+    const oscs = [];
+    const o1 = this.ctx.createOscillator(); o1.type = "sawtooth"; o1.frequency.value = f;
+    const o2 = this.ctx.createOscillator(); o2.type = "sine"; o2.frequency.value = f / 2;
+    const g2 = this.ctx.createGain(); g2.gain.value = 0.5;
+    o1.connect(lp); o2.connect(g2); g2.connect(lp);
+    lp.connect(out); out.connect(this.master);
+    o1.start(t); o2.start(t); oscs.push(o1, o2);
+    out.gain.setValueAtTime(0, t);
+    out.gain.linearRampToValueAtTime(0.34 * vel, t + 0.012);
+    out.gain.setTargetAtTime(0.22 * vel, t + 0.03, 0.5);
+    return { out, oscs, nodes: [lp, g2], kind: "bass" };
+  }
+
+  vFlute(f, midi, t, vel) {
+    const out = this.ctx.createGain();
+    out.gain.value = 0;
+    out.connect(this.master);
+    const o = this.ctx.createOscillator(); o.type = "sine"; o.frequency.value = f;
+    const o2 = this.ctx.createOscillator(); o2.type = "triangle"; o2.frequency.value = f * 2;
+    const g2 = this.ctx.createGain(); g2.gain.value = 0.06;
+    const lfo = this.ctx.createOscillator(); lfo.type = "sine"; lfo.frequency.value = 5.2;
+    const lfoGain = this.ctx.createGain(); lfoGain.gain.value = 2.4;
+    lfo.connect(lfoGain); lfoGain.connect(o.detune);
+    const breath = this.noiseSource(t, 30);
+    const bp = this.ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = f * 2; bp.Q.value = 1.6;
+    const bg = this.ctx.createGain(); bg.gain.value = 0.03;
+    breath.connect(bp); bp.connect(bg); bg.connect(out);
+    o.connect(out); o2.connect(g2); g2.connect(out);
+    o.start(t); o2.start(t); lfo.start(t);
+    out.gain.setValueAtTime(0, t);
+    out.gain.linearRampToValueAtTime(0.24 * vel, t + 0.07);
+    out.gain.setTargetAtTime(0.19 * vel, t + 0.2, 0.4);
+    return { out, oscs: [o, o2, lfo], nodes: [g2, lfoGain, bp, bg], breath, kind: "flute" };
+  }
+
+  /* percussion: one-shot, keyed by which key you hit */
+  hit(midi, inst) {
+    const t = this.ctx.currentTime;
+    const n = inst.hits.length;
+    const idx = (((midi - 60) % n) + n) % n;
+    const out = this.ctx.createGain();
+    out.gain.value = 1;
+    out.connect(this.master);
+    if (inst.id === "tabla") this.tablaBol(idx, t, out);
+    else this.drumHit(idx, t, out);
+  }
+
+  tablaBol(idx, t, out) {
+    const sets = [
+      { f: 196, bend: 1.9, dec: 0.32, noise: 0.25, nf: 1400 }, // Dha
+      { f: 147, bend: 1.5, dec: 0.55, noise: 0.18, nf: 1100 }, // Dhin
+      { f: 392, bend: 1.2, dec: 0.14, noise: 0.5, nf: 3200 },  // Ta
+      { f: 330, bend: 1.1, dec: 0.3, noise: 0.22, nf: 2600 },  // Tin
+      { f: 110, bend: 1.3, dec: 0.4, noise: 0.1, nf: 700 },    // Ge
+      { f: 262, bend: 1.15, dec: 0.09, noise: 0.55, nf: 3800 },// Ke
+      { f: 440, bend: 1.05, dec: 0.12, noise: 0.45, nf: 4200 },// Na
+      { f: 175, bend: 1.4, dec: 0.5, noise: 0.12, nf: 900 },   // Tun
+    ];
+    const s = sets[idx % sets.length];
+    const o = this.ctx.createOscillator(); o.type = "sine";
+    o.frequency.setValueAtTime(s.f * s.bend, t);
+    o.frequency.exponentialRampToValueAtTime(s.f, t + 0.05);
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.5, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + s.dec);
+    o.connect(g); g.connect(out); o.start(t); o.stop(t + s.dec + 0.05);
+    const n = this.noiseSource(t, s.dec);
+    const bp = this.ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = s.nf; bp.Q.value = 1.1;
+    const ng = this.ctx.createGain();
+    ng.gain.setValueAtTime(s.noise, t);
+    ng.gain.exponentialRampToValueAtTime(0.0001, t + Math.min(0.12, s.dec));
+    n.connect(bp); bp.connect(ng); ng.connect(out);
+    setTimeout(() => { try { out.disconnect(); } catch (e) {} }, (s.dec + 0.3) * 1000);
+  }
+
+  drumHit(idx, t, out) {
+    const kill = (sec) => setTimeout(() => { try { out.disconnect(); } catch (e) {} }, sec * 1000);
+    if (idx === 0) { // kick
+      const o = this.ctx.createOscillator(); o.type = "sine";
+      o.frequency.setValueAtTime(150, t);
+      o.frequency.exponentialRampToValueAtTime(46, t + 0.09);
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.9, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.36);
+      o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.4); kill(0.6); return;
+    }
+    if (idx === 1) { // snare
+      const n = this.noiseSource(t, 0.25);
+      const hp = this.ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 1600;
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.5, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+      n.connect(hp); hp.connect(g); g.connect(out);
+      const o = this.ctx.createOscillator(); o.type = "triangle"; o.frequency.value = 185;
+      const og = this.ctx.createGain();
+      og.gain.setValueAtTime(0.3, t); og.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+      o.connect(og); og.connect(out); o.start(t); o.stop(t + 0.15); kill(0.5); return;
+    }
+    if (idx === 2 || idx === 3) { // closed / open hat
+      const dec = idx === 2 ? 0.055 : 0.3;
+      const n = this.noiseSource(t, dec + 0.05);
+      const hp = this.ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 7500;
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.34, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dec);
+      n.connect(hp); hp.connect(g); g.connect(out); kill(dec + 0.4); return;
+    }
+    if (idx === 4 || idx === 5) { // toms
+      const f0 = idx === 4 ? 180 : 320;
+      const o = this.ctx.createOscillator(); o.type = "sine";
+      o.frequency.setValueAtTime(f0, t);
+      o.frequency.exponentialRampToValueAtTime(f0 * 0.55, t + 0.25);
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.6, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.38);
+      o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.42); kill(0.6); return;
+    }
+    if (idx === 6) { // clap
+      for (let i = 0; i < 3; i += 1) {
+        const st = t + i * 0.012;
+        const n = this.noiseSource(st, 0.12);
+        const bp = this.ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 1800; bp.Q.value = 1.4;
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(0.36, st);
+        g.gain.exponentialRampToValueAtTime(0.0001, st + 0.1);
+        n.connect(bp); bp.connect(g); g.connect(out);
+      }
+      kill(0.6); return;
+    }
+    // rim
+    const o = this.ctx.createOscillator(); o.type = "square"; o.frequency.value = 420;
+    const bp = this.ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 900; bp.Q.value = 3;
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.3, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+    o.connect(bp); bp.connect(g); g.connect(out); o.start(t); o.stop(t + 0.1); kill(0.4);
   }
 
   noteOff(midi) {
@@ -582,18 +834,17 @@ class HarmoniumEngine {
     const t = this.ctx.currentTime;
     const rel = this.releaseTime();
     v.out.gain.cancelScheduledValues(t);
-    v.out.gain.setValueAtTime(v.out.gain.value, t);
-    v.out.gain.setTargetAtTime(0, t, rel / 4);
-    v.oscs.forEach((o) => o.stop(t + rel + 0.1));
+    v.out.gain.setValueAtTime(Math.max(0.0001, v.out.gain.value), t);
+    v.out.gain.setTargetAtTime(0, t, Math.max(0.02, rel / 4));
+    (v.oscs || []).forEach((o) => { try { o.stop(t + rel + 0.15); } catch (e) {} });
     setTimeout(() => {
-      try { v.out.disconnect(); v.filter.disconnect(); } catch (e) { /* already gone */ }
-    }, (rel + 0.2) * 1000);
+      try { v.out.disconnect(); } catch (e) {}
+      (v.nodes || []).forEach((n) => { try { n.disconnect(); } catch (e) {} });
+    }, (rel + 0.25) * 1000);
     this.voices.delete(midi);
   }
 
-  allOff() {
-    [...this.voices.keys()].forEach((m) => this.noteOff(m));
-  }
+  allOff() { [...this.voices.keys()].forEach((m) => this.noteOff(m)); }
 
   setDrone(on, baseMidi) {
     if (on === this.droneOn) return;
@@ -606,8 +857,7 @@ class HarmoniumEngine {
         o.type = "sawtooth";
         o.frequency.value = midiToFreq(baseMidi - 12 + interval);
         const filt = this.ctx.createBiquadFilter();
-        filt.type = "lowpass";
-        filt.frequency.value = 900;
+        filt.type = "lowpass"; filt.frequency.value = 900;
         const g = this.ctx.createGain();
         g.gain.value = 0;
         g.gain.setTargetAtTime(i === 0 ? 0.07 : 0.045, t, 0.2);
@@ -625,7 +875,7 @@ class HarmoniumEngine {
     }
   }
 
-  /* ── recording ── */
+  /* ── recording (one tap on the master bus, survives instrument switches) ── */
 
   startRecording() {
     if (!this.ctx || this.rec) return false;
@@ -634,10 +884,7 @@ class HarmoniumEngine {
     const sink = this.ctx.createGain();
     sink.gain.value = 0;
     const chunks = [];
-    tap.onaudioprocess = (ev) => {
-      const input = ev.inputBuffer.getChannelData(0);
-      chunks.push(new Float32Array(input));
-    };
+    tap.onaudioprocess = (ev) => { chunks.push(new Float32Array(ev.inputBuffer.getChannelData(0))); };
     this.bus.connect(tap);
     tap.connect(sink);
     sink.connect(this.ctx.destination);
@@ -648,8 +895,8 @@ class HarmoniumEngine {
   stopRecording() {
     if (!this.rec) return null;
     const { tap, sink, chunks, sr } = this.rec;
-    try { this.bus.disconnect(tap); } catch (e) { /* ignore */ }
-    try { tap.disconnect(); sink.disconnect(); } catch (e) { /* ignore */ }
+    try { this.bus.disconnect(tap); } catch (e) {}
+    try { tap.disconnect(); sink.disconnect(); } catch (e) {}
     tap.onaudioprocess = null;
     this.rec = null;
     const total = chunks.reduce((n, c) => n + c.length, 0);
@@ -667,9 +914,7 @@ class HarmoniumEngine {
 function encodeWav(samples, sampleRate) {
   const buffer = new ArrayBuffer(44 + samples.length * 2);
   const view = new DataView(buffer);
-  const writeStr = (offset, str) => {
-    for (let i = 0; i < str.length; i += 1) view.setUint8(offset + i, str.charCodeAt(i));
-  };
+  const writeStr = (offset, str) => { for (let i = 0; i < str.length; i += 1) view.setUint8(offset + i, str.charCodeAt(i)); };
   writeStr(0, "RIFF");
   view.setUint32(4, 36 + samples.length * 2, true);
   writeStr(8, "WAVE");
@@ -728,9 +973,19 @@ const state = {
   octave: 0,
   compact: window.matchMedia("(max-width: 720px)").matches,
   script: (() => { try { return localStorage.getItem("harmonium-script") === "bn" ? "bn" : "en"; } catch { return "en"; } })(),
+  instrument: (() => { try { return localStorage.getItem("harmonium-instrument") || "harmonium"; } catch { return "harmonium"; } })(),
 };
 
 // English is the default label set; Bengali is a toggle.
+function currentInst() { return instrumentById(state.instrument); }
+
+function hitLabel(midi) {
+  const inst = currentInst();
+  const hits = inst.hits || [];
+  if (!hits.length) return "";
+  return hits[(((midi - 60) % hits.length) + hits.length) % hits.length];
+}
+
 function labels(sw) {
   return state.script === "bn" ? { prim: sw.bn, sec: sw.lat } : { prim: sw.lat, sec: sw.bn };
 }
@@ -759,7 +1014,30 @@ function baseMidi() {
 
 /* ── keyboard rendering ── */
 
+const PADKEYS = ["z", "x", "c", "v", "b", "n", "m", "q"];
+let padNodes = new Map();
+
+function buildPads(inst) {
+  keyboard.textContent = "";
+  const wrap = document.createElement("div");
+  wrap.className = "pads";
+  padNodes = new Map();
+  inst.hits.forEach((name, i) => {
+    const el = document.createElement("button");
+    el.type = "button";
+    el.className = "pad";
+    el.innerHTML = `<span class="pad-name">${name}</span><span class="pad-key">${PADKEYS[i].toUpperCase()}</span>`;
+    el.addEventListener("pointerdown", (ev) => { ev.preventDefault(); noteOn(60 + i); });
+    wrap.appendChild(el);
+    padNodes.set(60 + i, el);
+  });
+  keyboard.appendChild(wrap);
+  keyNodes = padNodes;
+}
+
 function buildKeyboard() {
+  const inst = currentInst();
+  if (inst.kind === "hits") { buildPads(inst); return; }
   const octaves = state.compact ? 1 : 3;
   const start = baseMidi();
   const span = octaves * 12 + 1;
@@ -798,7 +1076,9 @@ function buildKeyboard() {
       el.style.left = `${pos * whiteW}%`;
       el.style.width = `calc(${whiteW}% - 2px)`;
       el.style.marginLeft = "1px";
-      const L = labels(n);
+      const L = currentInst().kind === "hits"
+        ? { prim: n.white ? hitLabel(n.midi) : "", sec: "" }
+        : labels(n);
       const prim = document.createElement("span");
       prim.className = "prim";
       prim.textContent = L.prim;
@@ -812,9 +1092,10 @@ function buildKeyboard() {
       const w = whiteW * 0.62;
       el.style.width = `${w}%`;
       el.style.left = `${(prevWhite + 1) * whiteW - w / 2}%`;
+      if (currentInst().kind === "hits") el.classList.add("muted");
       const prim = document.createElement("span");
       prim.className = "prim";
-      prim.textContent = labels(n).prim;
+      prim.textContent = currentInst().kind === "hits" ? "" : labels(n).prim;
       el.appendChild(prim);
     }
     const kb = keyHint(n.midi);
@@ -843,6 +1124,17 @@ function markDown(midi, on) {
   const el = keyNodes.get(midi);
   if (el) el.classList.toggle("down", on);
   if (on) {
+    if (currentInst().kind === "hits") {
+      const name = hitLabel(midi);
+      swaraNow.textContent = name;
+      swaraNow.style.opacity = "1";
+      $("disBn").textContent = name;
+      $("disLat").textContent = currentInst().name;
+      document.querySelector(".display").classList.add("live");
+      clearTimeout(window.__disTimer);
+      window.__disTimer = setTimeout(() => document.querySelector(".display").classList.remove("live"), 700);
+      return;
+    }
     const sw = swaraFor(midi);
     const L = labels(sw);
     swaraNow.textContent = `${L.prim} · ${L.sec}`;
@@ -897,6 +1189,14 @@ function wireComputerKeyboard() {
       return;
     }
     const k = ev.key.toLowerCase();
+    if (currentInst().kind === "hits") {
+      const pad = PADKEYS.indexOf(k);
+      if (pad < 0) return;
+      ev.preventDefault();
+      if (ev.repeat) return;
+      noteOn(60 + pad);
+      return;
+    }
     if (!(k in KEYMAP)) return;
     ev.preventDefault();
     if (ev.repeat || heldKeys.has(k)) return;
@@ -908,6 +1208,7 @@ function wireComputerKeyboard() {
   document.addEventListener("keyup", (ev) => {
     const k = ev.key.toLowerCase();
     if (k === " ") { toggleDrone(false); return; }
+    if (currentInst().kind === "hits") return;
     const midi = heldKeys.get(k);
     if (midi === undefined) return;
     heldKeys.delete(k);
@@ -1043,6 +1344,41 @@ function wireControls() {
   });
 }
 
+function buildInstruments() {
+  const bar = $("instBar");
+  if (!bar) return;
+  bar.textContent = "";
+  INSTRUMENTS.forEach((inst) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "inst-chip";
+    b.dataset.inst = inst.id;
+    b.setAttribute("role", "tab");
+    b.setAttribute("aria-selected", String(inst.id === state.instrument));
+    b.innerHTML = `<span>${inst.name}</span><span class="in-hi">${inst.hindi}</span>`;
+    b.addEventListener("click", () => selectInstrument(inst.id));
+    bar.appendChild(b);
+  });
+}
+
+function selectInstrument(id) {
+  if (id === state.instrument) return;
+  state.instrument = id;
+  engine.setInstrument(id);
+  try { localStorage.setItem("harmonium-instrument", id); } catch {}
+  [...document.querySelectorAll(".inst-chip")].forEach((c) => c.setAttribute("aria-selected", String(c.dataset.inst === id)));
+  const inst = currentInst();
+  $("droneGroup").hidden = !inst.drone;
+  $("octGroup").hidden = false;
+  buildKeyboard();
+  const L = inst.kind === "hits"
+    ? { prim: inst.hits[0], sec: inst.name }
+    : labels(swaraFor(baseMidi()));
+  $("disBn").textContent = L.prim;
+  $("disLat").textContent = `${L.sec} · Sa = ${state.scale.label}`;
+  toast(`${inst.name} · ${inst.hindi}`);
+}
+
 function wireScript() {
   const seg = $("scriptSeg");
   if (!seg) return;
@@ -1057,7 +1393,9 @@ function wireScript() {
     try { localStorage.setItem("harmonium-script", state.script); } catch {}
     paint();
     buildKeyboard();
-    const L = labels(swaraFor(baseMidi()));
+    const L = currentInst().kind === "hits"
+      ? { prim: currentInst().hits[0], sec: currentInst().name }
+      : labels(swaraFor(baseMidi()));
     $("disBn").textContent = L.prim;
     $("disLat").textContent = `${L.sec} · Sa = ${state.scale.label}`;
     toast(state.script === "bn" ? "স্বর নাম বাংলায়" : "Swara names in English");
@@ -1068,6 +1406,14 @@ function wireScript() {
 function boot() {
   buildScales();
   wireScript();
+  buildInstruments();
+  engine.setInstrument(state.instrument);
+  $("droneGroup").hidden = !currentInst().drone;
+  {
+    const L = labels(swaraFor(baseMidi()));
+    $("disBn").textContent = L.prim;
+    $("disLat").textContent = `${L.sec} · Sa = ${state.scale.label}`;
+  }
   buildKeyboard();
   wireControls();
   wireComputerKeyboard();
