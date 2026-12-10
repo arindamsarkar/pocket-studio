@@ -1,5 +1,5 @@
 /* Pocket Studio: offline shell, and cleanup of older caches. */
-const CACHE = "pocket-studio-v2";
+const CACHE = "pocket-studio-v3";
 const SHELL = new URL("./", self.registration.scope).href;
 
 async function precache() {
@@ -30,16 +30,25 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
-    const page = req.mode === "navigate";
-    const hit = (await cache.match(req, { ignoreSearch: true })) || (page ? await cache.match(SHELL) : undefined);
-    const net = fetch(req)
-      .then(async (res) => {
-        if (res && res.ok && !res.redirected) {
-          try { await cache.put(req, res.clone()); } catch (e) {}
+    if (req.mode === "navigate") {
+      try {
+        const res = await fetch(req, { cache: "no-store" });
+        if (res && res.ok) {
+          await cache.put(SHELL, res.clone());
+          await cache.put(new URL("index.html", SHELL).href, res.clone());
+          return res;
         }
-        return res;
-      })
-      .catch(() => null);
-    return hit || (await net) || (await cache.match(SHELL)) || Response.error();
+      } catch (e) {}
+      return (await cache.match(SHELL)) || Response.error();
+    }
+    const hit = await cache.match(req, { ignoreSearch: true });
+    if (hit) return hit;
+    try {
+      const res = await fetch(req);
+      if (res && res.ok) await cache.put(req, res.clone());
+      return res;
+    } catch (e) {
+      return Response.error();
+    }
   })());
 });
