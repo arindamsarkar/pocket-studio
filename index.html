@@ -1180,7 +1180,7 @@ function boot() {
   engine.setInstrument(state.instrument);
   paintInstrument();
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-    Promise.reject().catch(() => {});
+    navigator.serviceWorker.register("sw.js").catch(() => {});
   }
   window.PocketStudio = {
     engine,
