@@ -1,0 +1,1109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Harmonium — play a harmonium in your browser</title>
+<meta name="description" content="A browser harmonium: play with your keyboard or touch, Sa Re Ga Ma Pa Dha Ni with English or Bengali labels, several scales, sustain, drone and WAV recording. No upload, works offline.">
+<meta name="theme-color" content="#1b120d">
+
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij4KICA8cmVjdCB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCIgcng9IjI2IiBmaWxsPSIjMWIxMjBkIi8+CiAgPHJlY3QgeD0iMTQiIHk9IjQ2IiB3aWR0aD0iMTAwIiBoZWlnaHQ9IjQ2IiByeD0iOCIgZmlsbD0iIzJhMWExMSIgc3Ryb2tlPSIjZDlhNDQxIiBzdHJva2Utd2lkdGg9IjMiLz4KICA8ZyBmaWxsPSIjZjZlZmUwIj4KICAgIDxyZWN0IHg9IjIyIiB5PSI1NCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjMyIiByeD0iMyIvPgogICAgPHJlY3QgeD0iMzgiIHk9IjU0IiB3aWR0aD0iMTIiIGhlaWdodD0iMzIiIHJ4PSIzIi8+CiAgICA8cmVjdCB4PSI1NCIgeT0iNTQiIHdpZHRoPSIxMiIgaGVpZ2h0PSIzMiIgcng9IjMiLz4KICAgIDxyZWN0IHg9IjcwIiB5PSI1NCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjMyIiByeD0iMyIvPgogICAgPHJlY3QgeD0iODYiIHk9IjU0IiB3aWR0aD0iMTIiIGhlaWdodD0iMzIiIHJ4PSIzIi8+CiAgICA8cmVjdCB4PSIxMDIiIHk9IjU0IiB3aWR0aD0iNiIgaGVpZ2h0PSIzMiIgcng9IjMiLz4KICA8L2c+CiAgPGcgZmlsbD0iIzBmMDkwNiI+CiAgICA8cmVjdCB4PSIzMyIgeT0iNTQiIHdpZHRoPSI4IiBoZWlnaHQ9IjIwIiByeD0iMiIvPgogICAgPHJlY3QgeD0iNDkiIHk9IjU0IiB3aWR0aD0iOCIgaGVpZ2h0PSIyMCIgcng9IjIiLz4KICAgIDxyZWN0IHg9IjY1IiB5PSI1NCIgd2lkdGg9IjgiIGhlaWdodD0iMjAiIHJ4PSIyIi8+CiAgICA8cmVjdCB4PSI4MSIgeT0iNTQiIHdpZHRoPSI4IiBoZWlnaHQ9IjIwIiByeD0iMiIvPgogIDwvZz4KICA8Y2lyY2xlIGN4PSI2NCIgY3k9IjMwIiByPSI2IiBmaWxsPSIjZDlhNDQxIi8+CiAgPHBhdGggZD0iTTY0IDM2djgiIHN0cm9rZT0iI2Q5YTQ0MSIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPC9zdmc+Cg==">
+
+<style>
+:root {
+  --bg: #140d09;
+  --bg-2: #1d1310;
+  --panel: #251811;
+  --line: #3a281d;
+  --brass: #d9a441;
+  --brass-soft: #f0c877;
+  --ivory: #f6efe0;
+  --ivory-2: #e9dfc9;
+  --ink: #23180f;
+  --muted: #b9a48d;
+  --red: #e2574c;
+  --t: 120ms cubic-bezier(.2, .7, .3, 1);
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+html { -webkit-text-size-adjust: none; text-size-adjust: none; }
+body {
+  margin: 0;
+  color: #f3e7d6;
+  background:
+    radial-gradient(1200px 600px at 50% -20%, rgba(217, 164, 65, .16), transparent 60%),
+    radial-gradient(900px 500px at 100% 100%, rgba(120, 60, 30, .35), transparent 60%),
+    var(--bg);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Bengali", Arial, sans-serif;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overscroll-behavior: none;
+  -webkit-font-smoothing: antialiased;
+}
+button, input { font: inherit; color: inherit; }
+button { background: none; border: 0; cursor: pointer; padding: 0; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--brass-soft); outline-offset: 2px; border-radius: 6px; }
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: max(12px, env(safe-area-inset-top)) 18px 12px;
+  border-bottom: 1px solid rgba(217, 164, 65, .18);
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand svg { width: 28px; height: 28px; color: var(--brass); }
+.brand .t { font-weight: 650; letter-spacing: -.02em; font-size: 18px; }
+.brand .t-bn { font-family: "Noto Bengali", "Noto Sans Bengali", system-ui, sans-serif; color: var(--muted); font-size: 14px; padding-left: 2px; }
+.spacer { flex: 1; }
+
+.seg { display: inline-flex; border: 1px solid rgba(255,255,255,.14); border-radius: 999px; overflow: hidden; margin-right: 8px; }
+.seg button { background: transparent; border: 0; color: #b9a184; font: inherit; font-size: 12px; padding: 6px 11px; cursor: pointer; line-height: 1; }
+.seg button.on { background: #d9b46a; color: #241708; font-weight: 600; }
+.icon-btn {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  display: grid; place-items: center;
+  transition: border-color var(--t), color var(--t), background var(--t);
+}
+.icon-btn:hover { color: var(--brass-soft); border-color: var(--brass); }
+
+.rec-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: #f3e7d6;
+  font-size: 13.5px;
+  font-weight: 550;
+  transition: border-color var(--t), background var(--t), color var(--t);
+}
+.rec-btn .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 3px rgba(226, 87, 76, .16); }
+.rec-btn:hover { border-color: var(--red); }
+.rec-btn.on { background: rgba(226, 87, 76, .14); border-color: var(--red); }
+.rec-btn.on .dot { animation: blink 1s steps(2, start) infinite; }
+@keyframes blink { 50% { opacity: .25; } }
+
+.stage { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; padding: 10px 0 max(18px, 3vh); }
+.display {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 90px;
+  user-select: none;
+  pointer-events: none;
+}
+.dis-bn {
+  font-family: inherit;
+  font-size: clamp(46px, 8vw, 86px);
+  line-height: 1;
+  color: var(--brass-soft);
+  opacity: .22;
+  transition: opacity 180ms ease, transform 180ms ease;
+  letter-spacing: .01em;
+}
+body.script-bn .dis-bn { font-family: "Noto Bengali", "Noto Sans Bengali", system-ui, sans-serif; }
+.display.live .dis-bn { opacity: .55; transform: translateY(-2px); }
+.dis-lat { font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); opacity: .6; }
+.console {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 14px;
+  border-radius: 22px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .04), transparent 40%),
+    linear-gradient(180deg, #2a1a11, #1a100b);
+  border: 1px solid #3d2718;
+  box-shadow: 0 30px 70px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .05);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 22px;
+  padding: 4px 6px 16px;
+  margin-bottom: 2px;
+}
+.group { display: flex; align-items: center; gap: 9px; }
+.group.wide { min-width: 150px; }
+.glabel { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.chips { display: flex; gap: 4px; }
+.chips button {
+  min-width: 34px; height: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--muted);
+  transition: all var(--t);
+}
+.chips button:hover { color: #fff; border-color: #5a4231; }
+.chips button.on { background: var(--brass); color: #241708; border-color: var(--brass); font-weight: 650; }
+
+.slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 110px;
+  height: 22px;
+  background: transparent;
+}
+.slider::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: linear-gradient(90deg, var(--brass) var(--fill, 50%), #3a281d var(--fill, 50%)); }
+.slider::-moz-range-track { height: 4px; border-radius: 4px; background: #3a281d; }
+.slider::-moz-range-progress { height: 4px; border-radius: 4px; background: var(--brass); }
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px; height: 16px; margin-top: -6px;
+  border-radius: 50%;
+  background: var(--brass-soft);
+  border: 2px solid #2a1a10;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .5);
+}
+.slider::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--brass-soft); border: 2px solid #2a1a10; }
+
+.toggle {
+  height: 30px; padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  font-size: 12.5px;
+  color: var(--muted);
+  transition: all var(--t);
+}
+.toggle[aria-pressed="true"] { background: rgba(217, 164, 65, .18); color: var(--brass-soft); border-color: var(--brass); }
+
+.oct { display: flex; align-items: center; gap: 2px; }
+.oct .step { width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--line); color: var(--muted); font-size: 16px; line-height: 1; }
+.oct .step:hover { color: #fff; border-color: #5a4231; }
+.oct span { min-width: 26px; text-align: center; font-variant-numeric: tabular-nums; font-size: 13px; color: var(--muted); }
+
+/* ── instrument ── */
+.instrument {
+  position: relative;
+  margin: 0 0 0;
+  padding: 0 14px max(14px, env(safe-area-inset-bottom));
+}
+.bellows {
+  display: flex;
+  gap: 6px;
+  height: 16px;
+  padding: 0 6px;
+  margin-bottom: -1px;
+}
+.bellows span {
+  flex: 1;
+  border-radius: 4px 4px 0 0;
+  background: repeating-linear-gradient(90deg, #2a1a11 0 6px, #3b2517 6px 12px);
+  opacity: .9;
+}
+
+.keyboard {
+  position: relative;
+  height: clamp(190px, 36vh, 280px);
+  border-radius: 10px 10px 14px 14px;
+  background: linear-gradient(180deg, #0f0906, #1c1109);
+  padding: 10px 8px 12px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .06);
+  border: 1px solid #3a2415;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.keys { position: relative; height: 100%; }
+
+.key {
+  position: absolute;
+  top: 0;
+  border-radius: 0 0 6px 6px;
+  transition: transform 40ms linear, background var(--t), box-shadow var(--t);
+  touch-action: none;
+  cursor: pointer;
+  will-change: transform;
+}
+.key.white {
+  height: 100%;
+  background: linear-gradient(180deg, #fffdf7 0%, var(--ivory) 62%, #e3d7bd 100%);
+  border: 1px solid #b9a888;
+  border-top: 0;
+  box-shadow: inset 0 -6px 10px rgba(0, 0, 0, .12), 0 3px 0 #b09a76;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: 12px;
+  gap: 2px;
+  color: #3a2b1c;
+}
+.key.white .prim { font-size: clamp(15px, 2.1vw, 21px); line-height: 1; font-weight: 600; }
+.key.white .sec { font-size: 9.5px; letter-spacing: .06em; text-transform: uppercase; color: #8a7457; }
+body.script-bn .key .prim { font-family: "Noto Bengali", "Noto Sans Bengali", system-ui, sans-serif; }
+.key.black {
+  height: 58%;
+  background: linear-gradient(180deg, #3a2a20 0%, #1a110b 70%, #0d0805 100%);
+  border-radius: 0 0 5px 5px;
+  box-shadow: 0 6px 0 #080403, 0 8px 14px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .12);
+  color: #e6d6bd;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: 8px;
+  z-index: 2;
+  font-size: 10px;
+}
+.key.black .prim { font-size: 10.5px; line-height: 1.1; opacity: .9; white-space: nowrap; }
+.key.white.down { transform: translateY(4px); box-shadow: inset 0 -2px 6px rgba(0, 0, 0, .25), 0 1px 0 #b09a76; background: linear-gradient(180deg, #fff9ea, #efe4cc 70%, #dccfb2); }
+.key.black.down { transform: translateY(3px); box-shadow: 0 2px 0 #080403, 0 4px 8px rgba(0, 0, 0, .5); }
+.key .kb {
+  position: absolute;
+  top: 6px;
+  font-size: 9px;
+  color: #a08a6b;
+  border: 1px solid rgba(0, 0, 0, .12);
+  border-radius: 3px;
+  padding: 0 3px;
+  line-height: 14px;
+  min-width: 14px;
+  text-align: center;
+  opacity: .75;
+}
+.key.black .kb { color: #8b7358; border-color: rgba(255, 255, 255, .1); top: 5px; }
+
+.keybed-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 8px 0;
+  min-height: 26px;
+}
+.hint { font-size: 11.5px; color: var(--muted); }
+.hint kbd {
+  display: inline-block;
+  padding: 1px 5px;
+  margin: 0 1px;
+  border-radius: 4px;
+  border: 1px solid #3f2c1e;
+  background: #201510;
+  font-size: 10.5px;
+  color: #d8c3a6;
+}
+.swara {
+  font-family: "Noto Bengali", "Noto Sans Bengali", system-ui, sans-serif;
+  font-size: 15px;
+  color: var(--brass-soft);
+  min-width: 60px;
+  text-align: right;
+  transition: opacity var(--t);
+}
+
+/* ── help sheet ── */
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgba(8, 5, 3, .7);
+  backdrop-filter: blur(6px);
+}
+.sheet-card {
+  width: 100%;
+  max-width: 620px;
+  background: var(--panel);
+  border: 1px solid #3a281d;
+  border-radius: 16px;
+  padding: 22px;
+  box-shadow: 0 30px 60px rgba(0, 0, 0, .6);
+}
+.sheet-card h2 { margin: 0 0 14px; font-size: 18px; letter-spacing: -.01em; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.sheet-card h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin: 0 0 8px; }
+.sheet-card p { margin: 0 0 10px; font-size: 13.5px; line-height: 1.7; color: #e2d3bf; }
+.sheet-card kbd { display: inline-block; padding: 1px 6px; border-radius: 4px; border: 1px solid #3f2c1e; background: #201510; font-size: 11.5px; color: #e8d7bb; }
+.close {
+  margin-top: 8px;
+  height: 38px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--brass);
+  color: #241708;
+  font-weight: 650;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  transform: translate(-50%, 10px);
+  background: #f3e7d6;
+  color: #241708;
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 550;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--t), transform var(--t);
+  z-index: 50;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (hover: none) { .key .kb { display: none; } }
+
+@media (max-width: 720px) {
+  .bar { padding: 10px 12px; }
+  .brand .t-bn { display: none; }
+  .controls { gap: 8px 14px; padding: 6px 12px 12px; }
+  .group.wide { min-width: 0; flex: 1 1 120px; }
+  .slider { width: 100%; }
+  .console { border-radius: 18px 18px 0 0; border-left: 0; border-right: 0; border-bottom: 0; padding: 10px 8px; }
+  .stage { padding: 0 0 max(0px, env(safe-area-inset-bottom)); gap: 0; }
+  .display { min-height: 60px; }
+  .dis-bn { font-size: 54px; }
+  .instrument { padding: 0; }
+  .keyboard { height: clamp(200px, 40vh, 300px); padding: 8px 8px 10px; }
+  .hint { display: none; }
+  .keybed-foot { justify-content: flex-end; }
+  .cols { grid-template-columns: 1fr; }
+}
+
+@font-face {
+  font-family: "Noto Bengali";
+  src: url("../vendor/NotoSansBengali-SemiBold.ttf") format("truetype");
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Noto Bengali";
+  src: url("../vendor/NotoSansBengali-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="brand">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2.5" y="10" width="27" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 10V7.5h20V10M11 13v6M16 13v6M21 13v6" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+    <span class="t">Harmonium</span>
+  </div>
+  <div class="spacer"></div>
+  <div class="seg" id="scriptSeg" role="group" aria-label="Label language">
+    <button type="button" data-script="en" class="on">EN</button><button type="button" data-script="bn">বাংলা</button>
+  </div>
+  <button class="icon-btn" id="helpBtn" type="button" aria-label="Keyboard help" title="Keyboard help">?</button>
+  <button class="rec-btn" id="recBtn" type="button">
+    <span class="dot"></span><span id="recLabel">Record</span>
+  </button>
+</header>
+
+<main class="stage">
+  <div class="display" aria-hidden="true">
+    <span class="dis-bn" id="disBn">সা</span>
+    <span class="dis-lat" id="disLat">Sa · C</span>
+  </div>
+  <div class="console">
+  <div class="controls">
+    <div class="group">
+      <span class="glabel">Sa</span>
+      <div class="chips" id="scaleChips" role="group" aria-label="Scale"></div>
+    </div>
+    <div class="group wide">
+      <label class="glabel" for="vol">Volume</label>
+      <input id="vol" class="slider" type="range" min="0" max="100" value="72">
+    </div>
+    <div class="group wide">
+      <label class="glabel" for="sus">Sustain</label>
+      <input id="sus" class="slider" type="range" min="0" max="100" value="38">
+    </div>
+    <div class="group">
+      <span class="glabel">Drone</span>
+      <button class="toggle" id="droneBtn" type="button" aria-pressed="false">Off</button>
+    </div>
+    <div class="group octave">
+      <span class="glabel">Octave</span>
+      <div class="oct">
+        <button class="step" id="octDown" type="button" aria-label="Octave down">−</button>
+        <span id="octLabel">0</span>
+        <button class="step" id="octUp" type="button" aria-label="Octave up">+</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="instrument">
+    <div class="bellows" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="keyboard" id="keyboard" aria-label="Harmonium keyboard"></div>
+    <div class="keybed-foot">
+      <span class="hint" id="hint">Play with your keyboard: <kbd>Z</kbd><kbd>X</kbd><kbd>C</kbd>… lower octave, <kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd>… upper octave</span>
+      <span class="swara" id="swaraNow">—</span>
+    </div>
+  </div>
+  </div>
+</main>
+
+<div class="sheet" id="helpSheet" hidden>
+  <div class="sheet-card">
+    <h2>How to play</h2>
+    <div class="cols">
+      <div>
+        <h3>Computer keyboard</h3>
+        <p>Lower octave: <kbd>Z</kbd> <kbd>S</kbd> <kbd>X</kbd> <kbd>D</kbd> <kbd>C</kbd> <kbd>V</kbd> <kbd>G</kbd> <kbd>B</kbd> <kbd>H</kbd> <kbd>N</kbd> <kbd>J</kbd> <kbd>M</kbd></p>
+        <p>Upper octave: <kbd>Q</kbd> <kbd>2</kbd> <kbd>W</kbd> <kbd>3</kbd> <kbd>E</kbd> <kbd>R</kbd> <kbd>5</kbd> <kbd>T</kbd> <kbd>6</kbd> <kbd>Y</kbd> <kbd>7</kbd> <kbd>U</kbd></p>
+        <p>Hold several keys together for a chord. <kbd>Space</kbd> holds the drone.</p>
+      </div>
+      <div>
+        <h3>Phone</h3>
+        <p>Touch the keys. Multi-touch works, so you can hold Sa and play the tune above it. Use − / + to move an octave.</p>
+        <h3>Notes</h3>
+        <p>White keys are shuddha swaras: Sa Re Ga Ma Pa Dha Ni. Black keys are komal (♭) and teevra (♯). Switch the key labels between English and বাংলা with the EN / বাংলা buttons in the top bar.</p>
+      </div>
+    </div>
+    <button class="close" id="helpClose" type="button">Close</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module">
+/* Reed-organ synthesis: three detuned saws through a low-pass, a soft attack,
+   and a release that follows the sustain control. Plus a WAV recorder tap. */
+
+const A4 = 440;
+const midiToFreq = (m) => A4 * Math.pow(2, (m - 69) / 12);
+
+class HarmoniumEngine {
+  constructor() {
+    this.ctx = null;
+    this.master = null;
+    this.voices = new Map();
+    this.volume = 0.72;
+    this.sustain = 0.38;
+    this.droneOn = false;
+    this.droneNodes = [];
+    this.rec = null;
+  }
+
+  async start() {
+    if (this.ctx) {
+      if (this.ctx.state !== "running") await this.ctx.resume();
+      return;
+    }
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    this.ctx = new Ctx({ latencyHint: "interactive" });
+    const comp = this.ctx.createDynamicsCompressor();
+    comp.threshold.value = -14;
+    comp.knee.value = 18;
+    comp.ratio.value = 3;
+    comp.attack.value = 0.004;
+    comp.release.value = 0.18;
+    this.master = this.ctx.createGain();
+    this.master.gain.value = this.gainValue();
+    this.master.connect(comp);
+    comp.connect(this.ctx.destination);
+    this.bus = comp;
+    if (this.ctx.state !== "running") await this.ctx.resume();
+  }
+
+  gainValue() {
+    return Math.pow(this.volume, 1.6) * 0.9;
+  }
+
+  setVolume(v) {
+    this.volume = v;
+    if (this.master) this.master.gain.setTargetAtTime(this.gainValue(), this.ctx.currentTime, 0.03);
+  }
+
+  setSustain(v) {
+    this.sustain = v;
+  }
+
+  releaseTime() {
+    return 0.06 + this.sustain * 1.5;
+  }
+
+  noteOn(midi) {
+    if (!this.ctx || this.voices.has(midi)) return;
+    const t = this.ctx.currentTime;
+    const f = midiToFreq(midi);
+    const out = this.ctx.createGain();
+    out.gain.value = 0;
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.value = Math.min(5200, 1500 + f * 2.2);
+    filter.Q.value = 0.8;
+
+    const oscs = [];
+    const mk = (type, ratio, detune, level) => {
+      const o = this.ctx.createOscillator();
+      o.type = type;
+      o.frequency.value = f * ratio;
+      o.detune.value = detune;
+      const g = this.ctx.createGain();
+      g.gain.value = level;
+      o.connect(g);
+      g.connect(filter);
+      o.start(t);
+      oscs.push(o);
+      return o;
+    };
+    mk("sawtooth", 1, -5, 0.5);
+    mk("sawtooth", 1, 6, 0.42);
+    mk("square", 2, 2, 0.09);
+    mk("triangle", 0.5, 0, 0.12);
+
+    filter.connect(out);
+    out.connect(this.master);
+
+    const peak = 0.2;
+    out.gain.setValueAtTime(0, t);
+    out.gain.linearRampToValueAtTime(peak, t + 0.022);
+    out.gain.setTargetAtTime(peak * 0.82, t + 0.05, 0.25);
+
+    this.voices.set(midi, { out, filter, oscs });
+  }
+
+  noteOff(midi) {
+    const v = this.voices.get(midi);
+    if (!v || !this.ctx) return;
+    const t = this.ctx.currentTime;
+    const rel = this.releaseTime();
+    v.out.gain.cancelScheduledValues(t);
+    v.out.gain.setValueAtTime(v.out.gain.value, t);
+    v.out.gain.setTargetAtTime(0, t, rel / 4);
+    v.oscs.forEach((o) => o.stop(t + rel + 0.1));
+    setTimeout(() => {
+      try { v.out.disconnect(); v.filter.disconnect(); } catch (e) { /* already gone */ }
+    }, (rel + 0.2) * 1000);
+    this.voices.delete(midi);
+  }
+
+  allOff() {
+    [...this.voices.keys()].forEach((m) => this.noteOff(m));
+  }
+
+  setDrone(on, baseMidi) {
+    if (on === this.droneOn) return;
+    this.droneOn = on;
+    if (!this.ctx) return;
+    if (on) {
+      const t = this.ctx.currentTime;
+      [0, 7].forEach((interval, i) => {
+        const o = this.ctx.createOscillator();
+        o.type = "sawtooth";
+        o.frequency.value = midiToFreq(baseMidi - 12 + interval);
+        const filt = this.ctx.createBiquadFilter();
+        filt.type = "lowpass";
+        filt.frequency.value = 900;
+        const g = this.ctx.createGain();
+        g.gain.value = 0;
+        g.gain.setTargetAtTime(i === 0 ? 0.07 : 0.045, t, 0.2);
+        o.connect(filt); filt.connect(g); g.connect(this.master);
+        o.start(t);
+        this.droneNodes.push({ o, g });
+      });
+    } else {
+      const t = this.ctx.currentTime;
+      this.droneNodes.forEach(({ o, g }) => {
+        g.gain.setTargetAtTime(0, t, 0.12);
+        o.stop(t + 0.8);
+      });
+      this.droneNodes = [];
+    }
+  }
+
+  /* ── recording ── */
+
+  startRecording() {
+    if (!this.ctx || this.rec) return false;
+    const sr = this.ctx.sampleRate;
+    const tap = this.ctx.createScriptProcessor(2048, 1, 1);
+    const sink = this.ctx.createGain();
+    sink.gain.value = 0;
+    const chunks = [];
+    tap.onaudioprocess = (ev) => {
+      const input = ev.inputBuffer.getChannelData(0);
+      chunks.push(new Float32Array(input));
+    };
+    this.bus.connect(tap);
+    tap.connect(sink);
+    sink.connect(this.ctx.destination);
+    this.rec = { tap, sink, chunks, sr, startedAt: Date.now() };
+    return true;
+  }
+
+  stopRecording() {
+    if (!this.rec) return null;
+    const { tap, sink, chunks, sr } = this.rec;
+    try { this.bus.disconnect(tap); } catch (e) { /* ignore */ }
+    try { tap.disconnect(); sink.disconnect(); } catch (e) { /* ignore */ }
+    tap.onaudioprocess = null;
+    this.rec = null;
+    const total = chunks.reduce((n, c) => n + c.length, 0);
+    if (!total) return null;
+    const data = new Float32Array(total);
+    let off = 0;
+    chunks.forEach((c) => { data.set(c, off); off += c.length; });
+    return encodeWav(data, sr);
+  }
+
+  isRecording() { return Boolean(this.rec); }
+  recordingSeconds() { return this.rec ? (Date.now() - this.rec.startedAt) / 1000 : 0; }
+}
+
+function encodeWav(samples, sampleRate) {
+  const buffer = new ArrayBuffer(44 + samples.length * 2);
+  const view = new DataView(buffer);
+  const writeStr = (offset, str) => {
+    for (let i = 0; i < str.length; i += 1) view.setUint8(offset + i, str.charCodeAt(i));
+  };
+  writeStr(0, "RIFF");
+  view.setUint32(4, 36 + samples.length * 2, true);
+  writeStr(8, "WAVE");
+  writeStr(12, "fmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  writeStr(36, "data");
+  view.setUint32(40, samples.length * 2, true);
+  let o = 44;
+  for (let i = 0; i < samples.length; i += 1) {
+    const s = Math.max(-1, Math.min(1, samples[i]));
+    view.setInt16(o, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+    o += 2;
+  }
+  return new Blob([view], { type: "audio/wav" });
+}
+
+/* Harmonium UI: keyboard rendering, computer-keyboard input, touch, recording. */
+
+const engine = new HarmoniumEngine();
+
+const SWARAS = [
+  { semi: 0, bn: "সা", lat: "Sa", white: true },
+  { semi: 1, bn: "রে♭", lat: "re", white: false },
+  { semi: 2, bn: "রে", lat: "Re", white: true },
+  { semi: 3, bn: "গা♭", lat: "ga", white: false },
+  { semi: 4, bn: "গা", lat: "Ga", white: true },
+  { semi: 5, bn: "মা", lat: "Ma", white: true },
+  { semi: 6, bn: "মা♯", lat: "Ma#", white: false },
+  { semi: 7, bn: "পা", lat: "Pa", white: true },
+  { semi: 8, bn: "ধা♭", lat: "dha", white: false },
+  { semi: 9, bn: "ধা", lat: "Dha", white: true },
+  { semi: 10, bn: "নি♭", lat: "ni", white: false },
+  { semi: 11, bn: "নি", lat: "Ni", white: true },
+];
+
+const SCALES = [
+  { id: "C", label: "C", midi: 60 },
+  { id: "D", label: "D", midi: 62 },
+  { id: "G", label: "G", midi: 67 },
+  { id: "A", label: "A", midi: 69 },
+];
+
+const KEYMAP = {
+  z: 0, s: 1, x: 2, d: 3, c: 4, v: 5, g: 6, b: 7, h: 8, n: 9, j: 10, m: 11,
+  q: 12, "2": 13, w: 14, "3": 15, e: 16, r: 17, "5": 18, t: 19, "6": 20, y: 21, "7": 22, u: 23,
+};
+
+const state = {
+  scale: SCALES[0],
+  octave: 0,
+  compact: window.matchMedia("(max-width: 720px)").matches,
+  script: (() => { try { return localStorage.getItem("harmonium-script") === "bn" ? "bn" : "en"; } catch { return "en"; } })(),
+};
+
+// English is the default label set; Bengali is a toggle.
+function labels(sw) {
+  return state.script === "bn" ? { prim: sw.bn, sec: sw.lat } : { prim: sw.lat, sec: sw.bn };
+}
+
+const $ = (id) => document.getElementById(id);
+const keyboard = $("keyboard");
+const swaraNow = $("swaraNow");
+
+let keyNodes = new Map(); // midi -> element
+let pointerNotes = new Map(); // pointerId -> midi
+let heldKeys = new Map(); // key -> midi
+let recTimer = 0;
+let toastTimer = 0;
+
+function toast(msg) {
+  const node = $("toast");
+  node.textContent = msg;
+  node.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => node.classList.remove("show"), 2400);
+}
+
+function baseMidi() {
+  return state.scale.midi + state.octave * 12;
+}
+
+/* ── keyboard rendering ── */
+
+function buildKeyboard() {
+  const octaves = state.compact ? 1 : 3;
+  const start = baseMidi();
+  const span = octaves * 12 + 1;
+  const notes = [];
+  for (let i = 0; i < span; i += 1) {
+    const midi = start + i;
+    const sw = SWARAS[midi % 12];
+    notes.push({ midi, ...sw, isLast: i === span - 1 });
+  }
+
+  const whites = notes.filter((n) => n.white);
+  const whiteW = 100 / whites.length;
+  keyboard.textContent = "";
+  const inner = document.createElement("div");
+  inner.className = "keys";
+  keyboard.appendChild(inner);
+  keyNodes = new Map();
+
+  let whiteIndex = 0;
+  const whitePositions = new Map();
+  notes.forEach((n) => {
+    if (n.white) {
+      whitePositions.set(n.midi, whiteIndex);
+      whiteIndex += 1;
+    }
+  });
+
+  notes.forEach((n) => {
+    const el = document.createElement("button");
+    el.type = "button";
+    el.className = `key ${n.white ? "white" : "black"}`;
+    el.dataset.midi = String(n.midi);
+    el.setAttribute("aria-label", `${n.lat} (${n.bn})`);
+    if (n.white) {
+      const pos = whitePositions.get(n.midi);
+      el.style.left = `${pos * whiteW}%`;
+      el.style.width = `calc(${whiteW}% - 2px)`;
+      el.style.marginLeft = "1px";
+      const L = labels(n);
+      const prim = document.createElement("span");
+      prim.className = "prim";
+      prim.textContent = L.prim;
+      const sec = document.createElement("span");
+      sec.className = "sec";
+      sec.textContent = L.sec;
+      el.appendChild(prim);
+      el.appendChild(sec);
+    } else {
+      const prevWhite = whitePositions.get(n.midi - 1);
+      const w = whiteW * 0.62;
+      el.style.width = `${w}%`;
+      el.style.left = `${(prevWhite + 1) * whiteW - w / 2}%`;
+      const prim = document.createElement("span");
+      prim.className = "prim";
+      prim.textContent = labels(n).prim;
+      el.appendChild(prim);
+    }
+    const kb = keyHint(n.midi);
+    if (kb) {
+      const tag = document.createElement("span");
+      tag.className = "kb";
+      tag.textContent = kb.toUpperCase();
+      el.appendChild(tag);
+    }
+    attachPointer(el, n.midi);
+    inner.appendChild(el);
+    keyNodes.set(n.midi, el);
+  });
+}
+
+function keyHint(midi) {
+  const offset = midi - baseMidi();
+  return Object.keys(KEYMAP).find((k) => KEYMAP[k] === offset) || "";
+}
+
+function swaraFor(midi) {
+  return SWARAS[((midi % 12) + 12) % 12];
+}
+
+function markDown(midi, on) {
+  const el = keyNodes.get(midi);
+  if (el) el.classList.toggle("down", on);
+  if (on) {
+    const sw = swaraFor(midi);
+    const L = labels(sw);
+    swaraNow.textContent = `${L.prim} · ${L.sec}`;
+    swaraNow.style.opacity = "1";
+    $("disBn").textContent = L.prim;
+    $("disLat").textContent = `${L.sec} · Sa = ${state.scale.label}`;
+    document.querySelector(".display").classList.add("live");
+    clearTimeout(window.__disTimer);
+    window.__disTimer = setTimeout(() => document.querySelector(".display").classList.remove("live"), 900);
+  }
+}
+
+async function noteOn(midi) {
+  await engine.start();
+  engine.noteOn(midi);
+  markDown(midi, true);
+}
+
+function noteOff(midi) {
+  engine.noteOff(midi);
+  markDown(midi, false);
+}
+
+function attachPointer(el, midi) {
+  el.addEventListener("pointerdown", async (ev) => {
+    ev.preventDefault();
+    el.setPointerCapture?.(ev.pointerId);
+    pointerNotes.set(ev.pointerId, midi);
+    await noteOn(midi);
+  });
+  const release = (ev) => {
+    const held = pointerNotes.get(ev.pointerId);
+    if (held === undefined) return;
+    pointerNotes.delete(ev.pointerId);
+    noteOff(held);
+  };
+  el.addEventListener("pointerup", release);
+  el.addEventListener("pointercancel", release);
+  el.addEventListener("lostpointercapture", release);
+}
+
+/* ── computer keyboard ── */
+
+function wireComputerKeyboard() {
+  document.addEventListener("keydown", async (ev) => {
+    if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+    const tag = (document.activeElement && document.activeElement.tagName) || "";
+    if (tag === "INPUT" || tag === "TEXTAREA") return;
+    if (ev.key === " ") {
+      ev.preventDefault();
+      if (!ev.repeat) toggleDrone(true);
+      return;
+    }
+    const k = ev.key.toLowerCase();
+    if (!(k in KEYMAP)) return;
+    ev.preventDefault();
+    if (ev.repeat || heldKeys.has(k)) return;
+    const midi = baseMidi() + KEYMAP[k];
+    heldKeys.set(k, midi);
+    await noteOn(midi);
+  });
+
+  document.addEventListener("keyup", (ev) => {
+    const k = ev.key.toLowerCase();
+    if (k === " ") { toggleDrone(false); return; }
+    const midi = heldKeys.get(k);
+    if (midi === undefined) return;
+    heldKeys.delete(k);
+    noteOff(midi);
+  });
+
+  window.addEventListener("blur", () => {
+    heldKeys.clear();
+    pointerNotes.clear();
+    engine.allOff();
+    keyNodes.forEach((el) => el.classList.remove("down"));
+    toggleDrone(false);
+  });
+}
+
+/* ── controls ── */
+
+function buildScales() {
+  const box = $("scaleChips");
+  SCALES.forEach((s) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = s.label;
+    b.dataset.scale = s.id;
+    b.className = s.id === state.scale.id ? "on" : "";
+    b.addEventListener("click", () => {
+      state.scale = s;
+      box.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x.dataset.scale === s.id));
+      rebuild();
+      if (engine.droneOn) {
+        engine.setDrone(false);
+        engine.setDrone(true, baseMidi());
+      }
+      toast(`Sa = ${s.label}`);
+    });
+    box.appendChild(b);
+  });
+}
+
+function rebuild() {
+  engine.allOff();
+  buildKeyboard();
+}
+
+function paintSlider(input) {
+  const pct = ((input.value - input.min) / (input.max - input.min)) * 100;
+  input.style.setProperty("--fill", `${pct}%`);
+}
+
+function toggleDrone(force) {
+  const on = typeof force === "boolean" ? force : !engine.droneOn;
+  if (on === engine.droneOn) return;
+  engine.setDrone(on, baseMidi());
+  $("droneBtn").setAttribute("aria-pressed", String(on));
+  $("droneBtn").textContent = on ? "On" : "Off";
+}
+
+function wireControls() {
+  const vol = $("vol");
+  const sus = $("sus");
+  paintSlider(vol);
+  paintSlider(sus);
+  engine.setVolume(Number(vol.value) / 100);
+  engine.setSustain(Number(sus.value) / 100);
+  vol.addEventListener("input", () => {
+    paintSlider(vol);
+    engine.setVolume(Number(vol.value) / 100);
+  });
+  sus.addEventListener("input", () => {
+    paintSlider(sus);
+    engine.setSustain(Number(sus.value) / 100);
+  });
+
+  $("droneBtn").addEventListener("click", () => toggleDrone());
+  $("octDown").addEventListener("click", () => {
+    if (state.octave <= -2) return;
+    state.octave -= 1;
+    $("octLabel").textContent = String(state.octave);
+    rebuild();
+    if (engine.droneOn) { engine.setDrone(false); engine.setDrone(true, baseMidi()); }
+  });
+  $("octUp").addEventListener("click", () => {
+    if (state.octave >= 2) return;
+    state.octave += 1;
+    $("octLabel").textContent = String(state.octave);
+    rebuild();
+    if (engine.droneOn) { engine.setDrone(false); engine.setDrone(true, baseMidi()); }
+  });
+
+  $("helpBtn").addEventListener("click", () => { $("helpSheet").hidden = false; });
+  $("helpClose").addEventListener("click", () => { $("helpSheet").hidden = true; });
+  $("helpSheet").addEventListener("click", (ev) => {
+    if (ev.target === $("helpSheet")) $("helpSheet").hidden = true;
+  });
+
+  $("recBtn").addEventListener("click", async () => {
+    await engine.start();
+    const btn = $("recBtn");
+    if (!engine.isRecording()) {
+      if (!engine.startRecording()) { toast("Recording is not available in this browser"); return; }
+      btn.classList.add("on");
+      $("recLabel").textContent = "0:00";
+      recTimer = setInterval(() => {
+        const s = Math.floor(engine.recordingSeconds());
+        $("recLabel").textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+      }, 500);
+    } else {
+      clearInterval(recTimer);
+      const blob = engine.stopRecording();
+      btn.classList.remove("on");
+      $("recLabel").textContent = "Record";
+      if (!blob) { toast("Nothing was recorded"); return; }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const d = new Date();
+      const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}-${String(d.getHours()).padStart(2, "0")}${String(d.getMinutes()).padStart(2, "0")}`;
+      a.href = url;
+      a.download = `harmonium-${stamp}.wav`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      toast("Recording saved");
+    }
+  });
+
+  window.addEventListener("resize", () => {
+    const compact = window.matchMedia("(max-width: 720px)").matches;
+    if (compact !== state.compact) {
+      state.compact = compact;
+      rebuild();
+    }
+  });
+}
+
+function wireScript() {
+  const seg = $("scriptSeg");
+  if (!seg) return;
+  const paint = () => {
+    document.body.classList.toggle("script-bn", state.script === "bn");
+    seg.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.script === state.script));
+  };
+  seg.addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-script]");
+    if (!b || b.dataset.script === state.script) return;
+    state.script = b.dataset.script;
+    try { localStorage.setItem("harmonium-script", state.script); } catch {}
+    paint();
+    buildKeyboard();
+    const L = labels(swaraFor(baseMidi()));
+    $("disBn").textContent = L.prim;
+    $("disLat").textContent = `${L.sec} · Sa = ${state.scale.label}`;
+    toast(state.script === "bn" ? "স্বর নাম বাংলায়" : "Swara names in English");
+  });
+  paint();
+}
+
+function boot() {
+  buildScales();
+  wireScript();
+  buildKeyboard();
+  wireControls();
+  wireComputerKeyboard();
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
+  window.Harmonium = {
+    engine,
+    state,
+    press: (m) => noteOn(m),
+    release: (m) => noteOff(m),
+    get voices() { return engine.voices.size; },
+  };
+}
+
+boot();
+
+</script>
+
+<script>
+(function(){try{var m={
+  "name": "Harmonium — play in your browser",
+  "short_name": "Harmonium",
+  "description": "A browser harmonium with Bengali swara labels, computer-keyboard and touch playing, drone, sustain and WAV recording. Works offline.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#140d09",
+  "theme_color": "#140d09",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+};m.icons=[{src:document.querySelector('link[rel=icon]').href,sizes:'any',type:'image/svg+xml',purpose:'any'}];m.start_url=location.href.split('?')[0];m.scope='./';var b=new Blob([JSON.stringify(m)],{type:'application/manifest+json'});var l=document.createElement('link');l.rel='manifest';l.href=URL.createObjectURL(b);document.head.appendChild(l);}catch(e){}})();
+</script>
+</body>
+</html>
