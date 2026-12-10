@@ -1,0 +1,1757 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pocket Studio — harmonium, piano, guitar, bass, flute, tabla, drums</title>
+<meta name="description" content="Pocket Studio: seven instruments in one page. Harmonium, piano, guitar, bass, flute, tabla and drums, each with its own sound and its own controls. Keyboard and touch, WAV recording, works offline.">
+<meta name="theme-color" content="#0f1114">
+
+
+<style>
+/* Pocket Studio: one studio chassis, seven instrument skins. */
+:root{
+  --bg:#0f1114; --bg2:#15181d; --panel:#191d23; --line:#262c35;
+  --ink:#eef1f5; --dim:#96a0ad; --dim2:#6b7683;
+  --accent:#e0a94a; --accent-soft:#f2c778; --accent-ink:#1a1206;
+  --keyWhite:#f4efe6; --keyBlack:#15181d; --radius:16px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{
+  background:radial-gradient(1100px 520px at 15% -10%, var(--glow1, rgba(224,169,74,.12)), transparent 62%),
+             radial-gradient(900px 480px at 92% 0%, var(--glow2, rgba(70,120,255,.08)), transparent 58%),
+             var(--bg);
+  color:var(--ink);
+  font:16px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh; padding-bottom:28px;
+  transition:background .5s ease;
+}
+body[data-inst="piano"]{ --accent:#7fb2ff; --accent-soft:#a9c9ff; --accent-ink:#07111f; --glow1:rgba(90,140,255,.14); --glow2:rgba(120,90,255,.10); }
+body[data-inst="guitar"]{ --accent:#e0913f; --accent-soft:#f3b571; --accent-ink:#1c1105; --glow1:rgba(224,145,63,.14); --glow2:rgba(200,60,60,.10); }
+body[data-inst="bass"]{ --accent:#9b7bff; --accent-soft:#bda4ff; --accent-ink:#120a26; --glow1:rgba(120,90,255,.16); --glow2:rgba(60,200,180,.08); }
+body[data-inst="flute"]{ --accent:#63d6b4; --accent-soft:#96e7cd; --accent-ink:#04160f; --glow1:rgba(99,214,180,.14); --glow2:rgba(120,200,255,.08); }
+body[data-inst="tabla"]{ --accent:#e8b063; --accent-soft:#f4cf96; --accent-ink:#1d1206; --glow1:rgba(232,176,99,.16); --glow2:rgba(180,60,40,.10); }
+body[data-inst="drums"]{ --accent:#ff7a6b; --accent-soft:#ffa79b; --accent-ink:#1e0703; --glow1:rgba(255,122,107,.14); --glow2:rgba(90,90,255,.08); }
+
+.bar{display:flex;align-items:center;gap:12px;padding:14px clamp(12px,3vw,26px) 8px;max-width:1180px;margin:0 auto}
+.brand{display:flex;gap:11px;align-items:center;color:var(--accent)}
+.brand svg{width:30px;height:30px;flex:none}
+.brandText{display:flex;flex-direction:column;line-height:1.15}
+.brandText .t{font-size:17px;font-weight:650;color:var(--ink);letter-spacing:-.01em}
+.brandText .sub{font-size:11.5px;color:var(--dim2);letter-spacing:.06em;text-transform:uppercase}
+.spacer{flex:1}
+.icon-btn{width:34px;height:34px;border-radius:50%;background:transparent;border:1px solid var(--line);color:var(--dim);font:inherit;font-size:14px;cursor:pointer}
+.icon-btn:hover{color:var(--ink);border-color:var(--dim2)}
+.rec-btn{display:inline-flex;align-items:center;gap:8px;background:transparent;border:1px solid var(--line);color:var(--dim);font:inherit;font-size:13px;padding:8px 14px;border-radius:999px;cursor:pointer}
+.rec-btn .dot{width:9px;height:9px;border-radius:50%;background:#e2564a;box-shadow:0 0 0 3px rgba(226,86,74,.16)}
+.rec-btn.on{color:var(--ink);border-color:#e2564a;background:rgba(226,86,74,.1)}
+
+.instbar{display:flex;gap:8px;overflow-x:auto;padding:6px clamp(12px,3vw,26px) 10px;max-width:1180px;margin:0 auto;scrollbar-width:none}
+.instbar::-webkit-scrollbar{display:none}
+.inst-chip{flex:0 0 auto;background:rgba(255,255,255,.035);border:1px solid var(--line);color:var(--dim);font:inherit;font-size:13.5px;padding:9px 15px;border-radius:11px;cursor:pointer;transition:.16s;white-space:nowrap}
+.inst-chip:hover{color:var(--ink);border-color:var(--dim2)}
+.inst-chip[aria-selected="true"]{background:linear-gradient(180deg,var(--accent-soft),var(--accent));border-color:var(--accent);color:var(--accent-ink);font-weight:650}
+
+.stage{max-width:1180px;margin:0 auto;padding:0 clamp(12px,3vw,26px)}
+.display{display:grid;place-items:center;gap:8px;min-height:clamp(110px,17vh,168px);pointer-events:none}
+.dis-main{font-size:clamp(44px,8vw,84px);line-height:1;font-weight:600;color:var(--accent);opacity:.3;letter-spacing:-.02em;transition:opacity .18s,transform .18s}
+.dis-sub{font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--dim2);opacity:.7}
+.display.live .dis-main{opacity:.85;transform:translateY(-2px)}
+
+.console{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-bottom:14px}
+.panelHead{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
+.panelHead h2{margin:0;font-size:15px;font-weight:650;letter-spacing:-.01em}
+.panelHead span{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim2)}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px 18px}
+.ctrl{display:flex;flex-direction:column;gap:6px}
+.ctrl .row{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;color:var(--dim)}
+.ctrl .val{color:var(--ink);font-variant-numeric:tabular-nums;font-size:12px}
+.ctrl input[type=range]{width:100%;accent-color:var(--accent);height:20px}
+.ctrl select{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:7px 9px;font:inherit;font-size:13px}
+.toggle{background:var(--panel);border:1px solid var(--line);color:var(--dim);font:inherit;font-size:13px;padding:8px 12px;border-radius:9px;cursor:pointer}
+.toggle[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+
+.global{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.group{display:flex;align-items:center;gap:8px}
+.group.wide{flex:1;min-width:180px}
+.glabel{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim2);white-space:nowrap}
+.chips{display:flex;gap:6px}
+.chip{background:transparent;border:1px solid var(--line);color:var(--dim);font:inherit;font-size:12.5px;padding:5px 10px;border-radius:8px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.slider{flex:1;accent-color:var(--accent);min-width:90px}
+.oct{display:flex;align-items:center;gap:6px}
+.step{width:28px;height:28px;border-radius:8px;background:var(--panel);border:1px solid var(--line);color:var(--ink);font:inherit;cursor:pointer}
+.oct span{min-width:18px;text-align:center;font-variant-numeric:tabular-nums;font-size:13px}
+
+.instrument{border-radius:var(--radius);padding:2px 0 0}
+.keyboard{position:relative;height:auto;min-height:clamp(200px,30vh,270px);border-radius:14px;overflow:hidden;background:#0a0c10;border:1px solid var(--line)}
+.keys{position:relative;display:flex;height:clamp(200px,30vh,270px);padding:6px;gap:2px;box-sizing:border-box}
+.keyboard.perc{min-height:0}
+.key{position:relative;border:0;padding:0;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;padding-bottom:12px;font:inherit;user-select:none;touch-action:none;overflow:hidden}
+/* flow */
+.key.white{flex:1 1 0;min-width:0;background:linear-gradient(180deg,#fbf7ef,var(--keyWhite) 72%,#ded7c8);border-radius:0 0 7px 7px;color:#3a352c;box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
+.key.black{position:absolute;top:6px;height:60%;background:linear-gradient(180deg,#2b3038,#12151a 72%,#080a0d);border-radius:0 0 6px 6px;color:#cfd6e0;z-index:2;box-shadow:0 4px 10px rgba(0,0,0,.5)}
+.key .prim{font-size:clamp(11px,1.3vw,13.5px);font-weight:650;letter-spacing:.02em}
+.key .sec{font-size:9px;letter-spacing:.08em;text-transform:uppercase;opacity:.55}
+.key.black .prim{font-size:10px;letter-spacing:0;opacity:.8}
+.key.black .sec{display:none}
+.key.down{transform:translateY(3px);filter:brightness(1.08)}
+.key.white.down{background:linear-gradient(180deg,#fff,var(--accent-soft) 70%,var(--accent))}
+.key.black.muted{opacity:.28}
+.pads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:8px}
+.pad{position:relative;height:clamp(66px,9.5vh,96px);border-radius:12px;border:1px solid var(--line);background:linear-gradient(180deg,#232830,#14171c);color:var(--ink);font:inherit;cursor:pointer;display:grid;place-items:center;gap:2px;box-shadow:0 4px 0 #0a0c10,0 8px 16px rgba(0,0,0,.4);transition:transform .05s,box-shadow .05s,background .05s}
+.pad:active,.pad.down{transform:translateY(3px);box-shadow:0 1px 0 #0a0c10;background:linear-gradient(180deg,var(--accent-soft),var(--accent));color:var(--accent-ink)}
+.pad-name{font-size:clamp(13px,1.5vw,16px);font-weight:650}
+.pad-key{font-size:10px;letter-spacing:.12em;color:var(--dim2)}
+.pad.down .pad-key{color:var(--accent-ink)}
+.keybed-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 2px 0;font-size:12px;color:var(--dim2)}
+.hint kbd{background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:4px;padding:1px 4px;font-size:10.5px;margin-right:2px}
+.now{color:var(--accent);font-weight:600;min-height:1em}
+
+.sheet{position:fixed;inset:0;background:rgba(6,8,11,.78);display:grid;place-items:center;padding:20px;z-index:20}
+.sheet[hidden]{display:none}
+.sheet-card{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:22px;max-width:640px;width:100%}
+.sheet-card h2{margin:0 0 12px;font-size:18px}
+.sheet-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.sheet-card h3{margin:0 0 6px;font-size:13px;color:var(--dim);letter-spacing:.06em;text-transform:uppercase}
+.sheet-card p{margin:0 0 8px;font-size:13.5px;color:var(--dim)}
+.sheet-card kbd{background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-size:11.5px;margin-right:2px}
+.close{margin-top:16px;width:100%;background:var(--accent);border:0;color:var(--accent-ink);font:inherit;font-weight:650;padding:11px;border-radius:10px;cursor:pointer}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);background:rgba(20,24,30,.96);border:1px solid var(--line);color:var(--ink);padding:10px 16px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:.22s;z-index:30}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:720px){
+  .sheet-grid{grid-template-columns:1fr}
+  .controls{grid-template-columns:1fr 1fr}
+  .pads{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .brandText .sub{display:none}
+  .keybed-foot .hint{display:none}
+}
+
+/* ── per-instrument play surfaces ───────────────────────────── */
+
+/* harmonium: keyboard in its wooden body */
+.keyboard.surface-harmonium{padding:14px 26px 10px 30px;background:linear-gradient(180deg,#3a2415,#241509 62%,#160c05);border-color:#4a2d19;box-shadow:inset 0 1px 0 rgba(255,220,170,.14),0 12px 26px rgba(0,0,0,.45)}
+.keyboard.surface-harmonium .keys{background:linear-gradient(180deg,#1b0f07,#120a04);border-radius:8px;box-shadow:inset 0 6px 14px rgba(0,0,0,.6)}
+.keyboard.surface-harmonium::before{content:"";position:absolute;left:8px;top:8px;bottom:8px;width:6px;border-radius:4px;background:linear-gradient(180deg,#7a5327,#3a2415);opacity:.7}
+.keyboard.surface-harmonium::after{content:"";position:absolute;right:10px;top:12px;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f0cf8a,#8a5f22);box-shadow:0 0 0 2px rgba(0,0,0,.35)}
+
+/* piano: gloss case and felt strip over the hammers */
+.keyboard.surface-piano{padding:20px 12px 8px;background:linear-gradient(180deg,#141821,#0b0e13 55%,#05070a);border-color:#1d232e;box-shadow:inset 0 2px 0 rgba(255,255,255,.06),0 14px 30px rgba(0,0,0,.5)}
+.keyboard.surface-piano::before{content:"";position:absolute;left:8px;right:8px;top:9px;height:7px;border-radius:3px;background:linear-gradient(180deg,#7a1f22,#3d0f11);opacity:.85}
+.keyboard.surface-piano .keys{border-radius:4px;background:#0a0d12;box-shadow:inset 0 8px 16px rgba(0,0,0,.7)}
+.keyboard.surface-piano .key.white{background:linear-gradient(180deg,#fffdf8,#f2ece0 68%,#d9d2c4);box-shadow:inset 0 -4px 0 rgba(0,0,0,.16),0 2px 3px rgba(0,0,0,.4)}
+
+/* fretboard: guitar and bass */
+.fret-surface{padding:14px 12px 0}
+.fret-neck{position:relative;height:clamp(220px,32vh,300px);border-radius:12px;overflow:hidden;background:
+  repeating-linear-gradient(90deg,rgba(0,0,0,.18) 0 2px,transparent 2px 12.4%),
+  linear-gradient(180deg,#5a3620,#3a2214 40%,#2a1810);
+  border:1px solid #4d2f1c;box-shadow:inset 0 8px 20px rgba(0,0,0,.55)}
+.fret-surface.bass .fret-neck{background:
+  repeating-linear-gradient(90deg,rgba(0,0,0,.2) 0 2px,transparent 2px 12.4%),
+  linear-gradient(180deg,#3a2a22,#241813 45%,#170f0b)}
+.fret-wires,.fret-strings{position:absolute;inset:0}
+.fret-wire{position:absolute;top:0;bottom:0;width:1px;background:linear-gradient(180deg,rgba(225,220,210,.34),rgba(150,145,135,.14));box-shadow:0 0 1px rgba(0,0,0,.7)}
+.fret-dot{position:absolute;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:rgba(240,235,225,.35)}
+.string{position:absolute;left:0;right:0;border-radius:2px;background:linear-gradient(180deg,#f2ead9,#b9ab8f);box-shadow:0 1px 1px rgba(0,0,0,.5);transform-origin:50% 50%}
+.string.ring{animation:stringRing .42s ease-out}
+@keyframes stringRing{0%{transform:translateY(-1.5px) scaleY(2.2);filter:brightness(1.5)}55%{transform:translateY(1px) scaleY(1.6)}100%{transform:none}}
+.fret-cell{position:absolute;background:transparent;border:0;padding:0;cursor:pointer;touch-action:none}
+.fret-cell.hit{background:radial-gradient(circle,rgba(240,207,138,.35),transparent 70%)}
+.fret-foot{display:flex;justify-content:space-between;gap:12px;padding:10px 2px 0;font-size:12px;color:var(--dim2)}
+
+/* flute */
+.flute-surface{padding:14px 10px 0}
+.flute-body{position:relative;height:clamp(118px,16vh,150px);border-radius:999px;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.85) 0%,rgba(255,255,255,.25) 12%,transparent 30%),
+    linear-gradient(180deg,#f2eee4 0%,#d8d2c3 26%,#a9a292 52%,#7e786a 74%,#b9b2a1 92%,#e6e1d3 100%);
+  box-shadow:inset 0 -10px 18px rgba(0,0,0,.28),inset 0 8px 14px rgba(255,255,255,.35),0 16px 30px rgba(0,0,0,.5);
+  border:1px solid #6b6659;transition:box-shadow .2s}
+.flute-body.blowing{box-shadow:inset 0 -10px 18px rgba(0,0,0,.28),inset 0 8px 14px rgba(255,255,255,.35),0 0 0 3px rgba(99,214,180,.35),0 16px 30px rgba(0,0,0,.5)}
+.flute-cap{position:absolute;left:1.5%;top:8%;bottom:8%;width:7%;border-radius:999px 40% 40% 999px;
+  background:linear-gradient(90deg,#8b8577,#e8e3d6 45%,#a49d8c);box-shadow:inset 0 0 6px rgba(0,0,0,.4)}
+.flute-lip{position:absolute;left:12%;top:50%;width:11%;height:52%;transform:translateY(-50%);border-radius:50%;
+  background:linear-gradient(180deg,rgba(255,255,255,.45),rgba(196,190,176,.3));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 2px 6px rgba(0,0,0,.28),0 -1px 0 rgba(0,0,0,.18)}
+.flute-emb{position:absolute;left:16.4%;top:50%;width:4.4%;height:30%;transform:translateY(-50%);border-radius:50%;
+  background:radial-gradient(ellipse at 45% 40%,#2b2a26 0%,#12120f 62%,#3b3933 100%);
+  box-shadow:inset 0 2px 4px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.45)}
+.flute-tone{position:absolute;right:9%;top:50%;width:5%;height:5%;transform:translateY(-50%);border-radius:50%;
+  background:radial-gradient(circle at 40% 35%,#3a3832,#141310);box-shadow:0 1px 0 rgba(255,255,255,.4)}
+.flute-hole{position:absolute;top:50%;width:clamp(28px,4.4vw,42px);height:clamp(28px,4.4vw,42px);
+  margin-top:calc(clamp(28px,4.4vw,42px) / -2);margin-left:calc(clamp(28px,4.4vw,42px) / -2);
+  border-radius:50%;border:0;background:transparent;cursor:pointer;touch-action:none;transition:transform .1s}
+.flute-hole .hole-rim{position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle at 42% 36%,#26241f 0%,#0c0b09 58%,#4a463d 100%);
+  box-shadow:inset 0 3px 6px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.55),0 -1px 2px rgba(0,0,0,.5)}
+.flute-hole .finger{position:absolute;left:2%;right:2%;top:16%;bottom:16%;border-radius:999px;opacity:0;
+  background:linear-gradient(180deg,#f6d3b4,#d9a77f 55%,#b8815c);
+  box-shadow:0 3px 7px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.5);transform:translateY(-8px);transition:opacity .12s,transform .12s}
+.flute-hole.covered .finger{opacity:1;transform:translateY(0)}
+.flute-hole.covered{transform:scale(.96)}
+.flute-hole.covered .hole-rim{box-shadow:inset 0 2px 5px rgba(0,0,0,.8),0 0 10px rgba(99,214,180,.35)}
+
+/* tabla */
+.tabla-surface{padding:10px 12px 0}
+.tabla-stage{position:relative;height:clamp(250px,36vh,330px)}
+.tabla-drum{position:absolute;bottom:0;border-radius:50% 50% 44% 44% / 58% 58% 42% 42%;transition:transform .08s}
+.tabla-drum .shell{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,#9a6632,#6b3f1c 42%,#3f2510);box-shadow:0 16px 28px rgba(0,0,0,.55),inset 0 2px 0 rgba(255,220,170,.22)}
+.tabla-drum .skin{position:absolute;left:5%;right:5%;top:2.5%;height:42%;border-radius:50%;background:radial-gradient(ellipse at 50% 38%,#fbf6ea,#e6dac2 62%,#c9b99a);box-shadow:inset 0 -2px 6px rgba(90,60,30,.25)}
+.tabla-drum .syahi{position:absolute;left:42%;top:11%;width:16%;height:15%;border-radius:50%;background:radial-gradient(circle at 45% 40%,#242220,#0d0c0b);box-shadow:inset 0 0 6px rgba(0,0,0,.9)}
+.tabla-drum .rim{position:absolute;left:3%;right:3%;top:1%;height:46%;border-radius:50%;border:3px solid rgba(255,235,205,.22);border-bottom-color:rgba(0,0,0,.3)}
+.tabla-drum.bayan{left:4%;width:46%;height:68%}
+.tabla-drum.dayan{right:5%;width:38%;height:54%}
+.tabla-drum.struck{transform:translateY(3px)}
+.tabla-zone{position:absolute;transform:translate(-50%,-50%);border:0;padding:0;border-radius:50%;background:transparent;cursor:pointer;touch-action:none;display:grid;place-items:center}
+.tabla-zone .zone-bol{font-size:clamp(8.5px,0.82vw,10px);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#f8efdc;background:rgba(38,24,12,.78);border:1px solid rgba(255,240,215,.18);padding:2px 6px;border-radius:999px;pointer-events:none;box-shadow:0 2px 5px rgba(0,0,0,.45)}
+.tabla-zone.hit{background:radial-gradient(circle,rgba(240,207,138,.55),transparent 70%)}
+
+/* drum kit */
+.kit-surface{padding:10px 12px 0}
+.kit-stage{position:relative;height:clamp(260px,38vh,340px);border-radius:14px;background:radial-gradient(120% 80% at 50% 0%,rgba(255,255,255,.045),transparent 72%)}
+.kit-piece{position:absolute;transform:translate(-50%,-50%);border:0;padding:0;cursor:pointer;touch-action:none;display:grid;place-items:center;width:calc(var(--sz,1) * var(--u,112px));height:calc(var(--sz,1) * var(--u,112px));border-radius:50%;transition:transform .1s}
+.kit-piece.cymbal,.kit-piece.drum,.kit-piece.kick{border-radius:50%;width:calc(var(--sz) * clamp(58px, 8.4vw, 116px));height:calc(var(--sz) * clamp(58px, 8.4vw, 116px))}
+.kit-piece.cymbal{background:radial-gradient(circle at 42% 34%,#f4e2b0,#c8a95f 52%,#8a6f30 82%,#6d5522)}
+.kit-piece.cymbal::after{content:"";position:absolute;inset:16%;border-radius:50%;border:1px solid rgba(255,255,255,.22);opacity:.6}
+.kit-piece.drum{background:radial-gradient(circle at 45% 34%,#fbf6ea,#e2d5bd 46%,#b8a685 74%,#8d7a5d);transform:translate(-50%,-50%) scaleY(.86)}
+.kit-piece.drum::after{content:"";position:absolute;inset:7%;border-radius:50%;border:5px solid rgba(70,46,28,.5);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.kit-piece.kick{background:radial-gradient(circle at 45% 32%,#fdf8ee,#d9c9ab 52%,#9c8663 78%,#6f5c3f);transform:translate(-50%,-50%) scaleY(.9)}
+.kit-piece.kick::after{content:"";position:absolute;inset:9%;border-radius:50%;border:7px solid rgba(52,33,20,.55);box-shadow:inset 0 0 0 2px rgba(255,255,255,.2)}
+.kit-piece.pad{width:calc(var(--sz) * clamp(64px, 8vw, 104px));height:calc(var(--sz) * clamp(30px, 3.6vw, 42px));border-radius:10px;background:linear-gradient(180deg,#2b3038,#171b21);border:1px solid var(--line);box-shadow:0 5px 12px rgba(0,0,0,.45);color:#e8ddc9}
+.kit-piece .kit-name{font-size:clamp(8.5px,0.86vw,10.5px);letter-spacing:.05em;text-transform:uppercase;opacity:.72;pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.35);text-align:center;line-height:1.1;padding:0 2px}
+.kit-piece.hit{filter:brightness(1.3);transform:translate(-50%,-50%) scale(.965)}
+
+/* tabla bol labels: always readable, brighter on touch */
+.tabla-zone .zone-bol{opacity:.55;color:rgba(255,246,228,.8);font-weight:600;font-size:clamp(9px,1vw,11.5px)}
+.tabla-zone:hover .zone-bol{opacity:1}
+
+/* fretboard detail: nut, fret numbers, brighter strings */
+.fret-neck{border-left:10px solid #2a1a10}
+.fret-nut{position:absolute;left:0;top:0;bottom:0;width:10px;background:linear-gradient(90deg,#efe6d2,#c9bda3);box-shadow:2px 0 6px rgba(0,0,0,.5);z-index:3}
+.fret-nums{position:absolute;left:0;right:0;bottom:4px;height:14px;font-size:10px;color:rgba(255,240,220,.5);letter-spacing:.04em}
+.fret-num{position:absolute;transform:translateX(-50%)}
+.string{background:linear-gradient(180deg,#fffdf5,#e6dcc2 55%,#a89a78);box-shadow:0 1px 3px rgba(0,0,0,.65);z-index:2}
+
+/* harmonium hand pump */
+.keyboard.surface-harmonium .pump{position:absolute;left:9px;top:18px;bottom:18px;width:14px;border-radius:6px;background:linear-gradient(180deg,#8a5f2c,#4a2f16 55%,#2c1a0c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.4);transform-origin:50% 100%;transition:transform .12s ease-out}
+.keyboard.surface-harmonium.pumping .pump{animation:pumpMove .46s ease-in-out infinite alternate}
+@keyframes pumpMove{from{transform:scaleY(1) translateY(0)}to{transform:scaleY(.9) translateY(2px)}}
+
+/* kit stands and hat pedal */
+.kit-piece.cymbal,.kit-piece.drum,.kit-piece.kick{transform:translate(-50%,-50%)}
+.kit-piece.drum{transform:translate(-50%,-50%) scaleY(.86)}
+.kit-piece.kick{transform:translate(-50%,-50%) scaleY(.9)}
+.kit-piece.hit{transform:translate(-50%,-50%) scale(.96)!important}
+
+.kit-piece .kit-name{font-size:clamp(8px,calc(var(--u,112px)*0.088),11px);font-weight:650;letter-spacing:.04em;text-transform:uppercase;line-height:1.05;text-align:center;padding:0 4px;pointer-events:none}
+.kit-piece.pad .kit-name{color:rgba(255,255,255,.72)}
+.kit-piece.drum .kit-name,.kit-piece.kick .kit-name{color:rgba(58,36,16,.8);text-shadow:0 1px 0 rgba(255,255,255,.3)}
+.kit-piece.cymbal .kit-name{color:rgba(64,42,6,.78);text-shadow:0 1px 0 rgba(255,255,255,.22)}
+@media (max-width:720px){.kit-stage{height:clamp(300px,52vh,400px)}}
+
+</style>
+</head>
+<body data-inst="harmonium">
+<header class="bar">
+  <div class="brand">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2.5" y="9.5" width="27" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 9.5V7h20v2.5M11 12.5v6M16 12.5v6M21 12.5v6" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+    <div class="brandText">
+      <span class="t">Pocket Studio</span>
+      <span class="sub" id="brandSub">seven instruments, one page</span>
+    </div>
+  </div>
+  <div class="spacer"></div>
+  <button class="icon-btn" id="helpBtn" type="button" aria-label="Keyboard help" title="Keyboard help">?</button>
+  <button class="rec-btn" id="recBtn" type="button">
+    <span class="dot"></span><span id="recLabel">Record</span>
+  </button>
+</header>
+
+<nav class="instbar" id="instBar" aria-label="Instrument"></nav>
+
+<main class="stage">
+  <div class="display" aria-hidden="true">
+    <span class="dis-main" id="disMain">Sa</span>
+    <span class="dis-sub" id="disSub">Sa · C</span>
+  </div>
+
+  <section class="console">
+    <div class="panelHead">
+      <h2 id="panelTitle">Harmonium</h2>
+      <span id="panelHint">Reed organ</span>
+    </div>
+    <div class="controls" id="panel"></div>
+
+    <div class="global">
+      <div class="group" id="scaleGroup">
+        <span class="glabel">Sa</span>
+        <div class="chips" id="scaleChips" role="group" aria-label="Scale"></div>
+      </div>
+      <div class="group wide">
+        <label class="glabel" for="vol">Volume</label>
+        <input id="vol" class="slider" type="range" min="0" max="100" value="72">
+      </div>
+      <div class="group octave" id="octGroup">
+        <span class="glabel">Octave</span>
+        <div class="oct">
+          <button class="step" id="octDown" type="button" aria-label="Octave down">−</button>
+          <span id="octLabel">0</span>
+          <button class="step" id="octUp" type="button" aria-label="Octave up">+</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="instrument">
+    <div class="keyboard" id="keyboard" aria-label="Instrument keyboard"></div>
+    <div class="keybed-foot">
+      <span class="hint" id="hint">Play with your keyboard: <kbd>Z</kbd><kbd>X</kbd><kbd>C</kbd>… lower octave, <kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd>… upper octave</span>
+      <span class="now" id="nowPlaying">—</span>
+    </div>
+  </div>
+</main>
+
+<div class="sheet" id="helpSheet" hidden>
+  <div class="sheet-card">
+    <h2>How to play</h2>
+    <div class="sheet-grid">
+      <div>
+        <h3>Computer keyboard</h3>
+        <p>Lower octave: <kbd>Z</kbd> <kbd>S</kbd> <kbd>X</kbd> <kbd>D</kbd> <kbd>C</kbd> <kbd>V</kbd> <kbd>G</kbd> <kbd>B</kbd> <kbd>H</kbd> <kbd>N</kbd> <kbd>J</kbd> <kbd>M</kbd></p>
+        <p>Upper octave: <kbd>Q</kbd> <kbd>2</kbd> <kbd>W</kbd> <kbd>3</kbd> <kbd>E</kbd> <kbd>R</kbd> <kbd>5</kbd> <kbd>T</kbd> <kbd>6</kbd> <kbd>Y</kbd> <kbd>7</kbd> <kbd>U</kbd></p>
+        <p>Hold several keys for a chord. On drums and tabla the first eight letters fire the pads.</p>
+      </div>
+      <div>
+        <h3>Phone</h3>
+        <p>Touch the keys, or the pads. Multi-touch works, so you can hold a bass note and play over it.</p>
+        <h3>Switching</h3>
+        <p>Every instrument keeps its own settings. Switch away and back, and your sound is where you left it.</p>
+      </div>
+    </div>
+    <button class="close" id="helpClose" type="button">Close</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module">
+/* Multi-instrument synth engine: harmonium, piano, guitar, bass, flute,
+   tabla and drums. One AudioContext, one master bus, one recorder tap, so
+   switching instruments never interrupts a recording. */
+
+const A4 = 440;
+const midiToFreq = (m) => A4 * Math.pow(2, (m - 69) / 12);
+
+const INSTRUMENTS = [
+  { id: "harmonium", name: "Harmonium", kind: "swara", drone: true, hint: "Reed organ" },
+  { id: "piano", name: "Piano", kind: "swara", hint: "Struck strings" },
+  { id: "guitar", name: "Guitar", kind: "swara", hint: "Plucked string" },
+  { id: "bass", name: "Bass", kind: "swara", hint: "Sub bass" },
+  { id: "flute", name: "Flute", kind: "swara", hint: "Breath flute" },
+  { id: "tabla", name: "Tabla", kind: "hits", hint: "Eight bols",
+    hits: ["Dha", "Dhin", "Ta", "Tin", "Ge", "Ke", "Na", "Tun"] },
+  { id: "drums", name: "Drums", kind: "hits", hint: "Eight pads",
+    hits: ["Kick", "Snare", "Hat", "Open hat", "Tom low", "Tom high", "Clap", "Rim"] },
+];
+
+// Every instrument brings its own settings, and only its own.
+const CONTROLS = {
+  harmonium: [
+    { key: "bright", label: "Brightness", min: 0, max: 1, step: 0.01, value: 0.45 },
+    { key: "sustain", label: "Sustain", min: 0, max: 1, step: 0.01, value: 0.38 },
+    { key: "drone", label: "Sa–Pa drone", type: "toggle", value: false },
+  ],
+  piano: [
+    { key: "velocity", label: "Touch", min: 0.3, max: 1, step: 0.01, value: 0.8 },
+    { key: "pedal", label: "Pedal", min: 0, max: 1, step: 0.01, value: 0.35 },
+    { key: "bright", label: "Tone", min: 0, max: 1, step: 0.01, value: 0.5 },
+  ],
+  guitar: [
+    { key: "pluck", label: "Pluck position", min: 0, max: 1, step: 0.01, value: 0.35 },
+    { key: "decay", label: "String decay", min: 0, max: 1, step: 0.01, value: 0.55 },
+    { key: "body", label: "Body", min: 0, max: 1, step: 0.01, value: 0.4 },
+  ],
+  bass: [
+    { key: "cutoff", label: "Cutoff", min: 0, max: 1, step: 0.01, value: 0.35 },
+    { key: "sub", label: "Sub level", min: 0, max: 1, step: 0.01, value: 0.5 },
+    { key: "drive", label: "Drive", min: 0, max: 1, step: 0.01, value: 0.25 },
+  ],
+  flute: [
+    { key: "breath", label: "Breath", min: 0, max: 1, step: 0.01, value: 0.3 },
+    { key: "vibrato", label: "Vibrato", min: 0, max: 1, step: 0.01, value: 0.45 },
+    { key: "attack", label: "Attack", min: 0, max: 1, step: 0.01, value: 0.35 },
+  ],
+  tabla: [
+    { key: "pitch", label: "Pitch", min: 0.85, max: 1.2, step: 0.01, value: 1 },
+    { key: "ring", label: "Ring", min: 0.6, max: 1.6, step: 0.01, value: 1 },
+    { key: "skin", label: "Skin", min: 0, max: 1, step: 0.01, value: 0.5 },
+  ],
+  drums: [
+    { key: "kit", label: "Kit", type: "select", options: [["tight", "Tight"], ["room", "Room"], ["deep", "Deep"]], value: "tight" },
+    { key: "punch", label: "Punch", min: 0, max: 1, step: 0.01, value: 0.5 },
+    { key: "room", label: "Room", min: 0, max: 1, step: 0.01, value: 0.25 },
+  ],
+};
+
+const instrumentById = (id) => INSTRUMENTS.find((i) => i.id === id) || INSTRUMENTS[0];
+
+class HarmoniumEngine {
+  constructor() {
+    this.ctx = null;
+    this.master = null;
+    this.bus = null;
+    this.voices = new Map();
+    this.volume = 0.72;
+    this.sustain = 0.38;
+    this.instrument = "harmonium";
+    this.droneOn = false;
+    this.droneNodes = [];
+    this.rec = null;
+    this.noise = null;
+    this.params = {};
+    INSTRUMENTS.forEach((i) => {
+      this.params[i.id] = {};
+      (CONTROLS[i.id] || []).forEach((c) => { this.params[i.id][c.key] = c.value; });
+    });
+  }
+
+  async start() {
+    if (this.ctx) {
+      if (this.ctx.state !== "running") await this.ctx.resume();
+      return;
+    }
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    this.ctx = new Ctx({ latencyHint: "interactive" });
+    const comp = this.ctx.createDynamicsCompressor();
+    comp.threshold.value = -14;
+    comp.knee.value = 18;
+    comp.ratio.value = 3;
+    comp.attack.value = 0.004;
+    comp.release.value = 0.18;
+    this.master = this.ctx.createGain();
+    this.master.gain.value = this.gainValue();
+    this.master.connect(comp);
+    comp.connect(this.ctx.destination);
+    this.bus = comp;
+    this.noise = this.makeNoise(2);
+    if (this.ctx.state !== "running") await this.ctx.resume();
+  }
+
+  makeNoise(seconds) {
+    const len = Math.floor(this.ctx.sampleRate * seconds);
+    const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i += 1) d[i] = Math.random() * 2 - 1;
+    return buf;
+  }
+
+  noiseSource(t, dur) {
+    const src = this.ctx.createBufferSource();
+    src.buffer = this.noise;
+    src.loop = true;
+    src.start(t);
+    src.stop(t + dur + 0.05);
+    return src;
+  }
+
+  gainValue() { return Math.pow(this.volume, 1.6) * 0.9; }
+
+  setVolume(v) {
+    this.volume = v;
+    if (this.master) this.master.gain.setTargetAtTime(this.gainValue(), this.ctx.currentTime, 0.03);
+  }
+
+  setSustain(v) { this.sustain = v; }
+
+  param(key) { return (this.params[this.instrument] || {})[key]; }
+
+  setParam(key, value) {
+    if (!this.params[this.instrument]) this.params[this.instrument] = {};
+    this.params[this.instrument][key] = value;
+    if (key === "sustain") this.sustain = value;
+  }
+
+  instrumentParams(id) { return this.params[id] || {}; }
+
+  releaseTime() {
+    const p = this.params[this.instrument] || {};
+    if (this.instrument === "piano") return 0.08 + (p.pedal ?? 0.35) * 2.2;
+    if (this.instrument === "guitar") return 0.1 + (p.decay ?? 0.55) * 1.6;
+    if (this.instrument === "flute") return 0.12 + (p.attack ?? 0.35) * 0.5;
+    return 0.06 + (p.sustain ?? this.sustain) * 1.5;
+  }
+
+  setInstrument(id) {
+    if (id === this.instrument) return;
+    this.allOff();
+    if (this.droneOn) this.setDrone(false, 60);
+    this.instrument = id;
+  }
+
+  /* ── voices ── */
+
+  noteOn(midi, velocity = 1) {
+    if (!this.ctx) return;
+    const inst = instrumentById(this.instrument);
+    if (inst.kind === "hits") { this.hit(midi, inst); return; }
+    if (this.voices.has(midi)) return;
+    const t = this.ctx.currentTime;
+    const f = midiToFreq(midi);
+    const build = { harmonium: this.vHarmonium, piano: this.vPiano, guitar: this.vGuitar, bass: this.vBass, flute: this.vFlute }[this.instrument];
+    if (!build) return;
+    const voice = build.call(this, f, midi, t, velocity);
+    if (voice) this.voices.set(midi, voice);
+  }
+
+  vHarmonium(f, midi, t, vel) {
+    const P = this.params.harmonium;
+    const out = this.ctx.createGain();
+    out.gain.value = 0;
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.value = Math.min(6000, (900 + f * 2.2) * (0.45 + P.bright * 2.4));
+    filter.Q.value = 0.8;
+    const oscs = [];
+    const mk = (type, ratio, detune, level) => {
+      const o = this.ctx.createOscillator();
+      o.type = type; o.frequency.value = f * ratio; o.detune.value = detune;
+      const g = this.ctx.createGain(); g.gain.value = level;
+      o.connect(g); g.connect(filter); o.start(t); oscs.push(o);
+    };
+    mk("sawtooth", 1, -5, 0.5);
+    mk("sawtooth", 1, 6, 0.42);
+    mk("square", 2, 2, 0.09);
+    mk("triangle", 0.5, 0, 0.12);
+    filter.connect(out); out.connect(this.master);
+    const peak = 0.2 * vel;
+    out.gain.setValueAtTime(0, t);
+    out.gain.linearRampToValueAtTime(peak, t + 0.022);
+    out.gain.setTargetAtTime(peak * (0.35 + P.sustain * 0.6), t + 0.05, 0.25);
+    return { out, filter, oscs, kind: "harmonium" };
+  }
+
+  vPiano(f, midi, t, vel) {
+    const P = this.params.piano;
+    vel = vel * (0.35 + P.velocity * 0.85);
+    const out = this.ctx.createGain();
+    out.gain.value = 0;
+    out.connect(this.master);
+    const parts = [[1, 0.55], [2.01, 0.2], [3.02, 0.09], [4.05, 0.045], [5.1, 0.02]];
+    const oscs = [];
+    const decay = Math.max(0.9, 4.2 - (midi - 36) * 0.045) * (0.55 + P.pedal * 1.4);
+    parts.forEach(([ratio, level]) => {
+      const o = this.ctx.createOscillator();
+      o.type = "sine";
+      o.frequency.value = f * ratio;
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0, t);
+      const tone = 1 - P.bright * (ratio - 1) * 0.18;
+      g.gain.linearRampToValueAtTime(Math.max(0.005, level * tone) * vel * 0.5, t + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + decay / (1 + ratio * 0.35));
+      o.connect(g); g.connect(out); o.start(t); o.stop(t + decay + 0.2);
+      oscs.push(o);
+    });
+    // hammer thump
+    const n = this.noiseSource(t, 0.05);
+    const nf = this.ctx.createBiquadFilter();
+    nf.type = "bandpass"; nf.frequency.value = Math.min(4000, f * 4); nf.Q.value = 1.2;
+    const ng = this.ctx.createGain();
+    ng.gain.setValueAtTime(0.08 * vel, t);
+    ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+    n.connect(nf); nf.connect(ng); ng.connect(out);
+    return { out, oscs, kind: "piano" };
+  }
+
+  vGuitar(f, midi, t, vel) {
+    const P = this.params.guitar;
+    const out = this.ctx.createGain();
+    out.gain.value = 0;
+    out.connect(this.master);
+    // Karplus-Strong: noise burst into a filtered delay loop
+    const delay = this.ctx.createDelay(1);
+    delay.delayTime.value = 1 / f;
+    const fb = this.ctx.createGain();
+    fb.gain.value = 0.955 + P.decay * 0.042;
+    const lp = this.ctx.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.value = Math.min(7000, (900 + f * 2.6) * (1.5 - P.pluck * 0.9));
+    const body = this.ctx.createBiquadFilter();
+    body.type = "peaking"; body.frequency.value = 220 + P.pluck * 260; body.gain.value = 2 + P.body * 7; body.Q.value = 1;
+    delay.connect(lp); lp.connect(fb); fb.connect(delay);
+    delay.connect(body); body.connect(out);
+    const burst = this.noiseSource(t, 0.02);
+    const bg = this.ctx.createGain();
+    bg.gain.setValueAtTime(0.9 * vel, t);
+    bg.gain.exponentialRampToValueAtTime(0.0001, t + 0.02);
+    burst.connect(bg); bg.connect(delay);
+    out.gain.setValueAtTime(0.22, t);
+    out.gain.setTargetAtTime(0, t + 0.05, 1.1);
+    return { out, oscs: [], nodes: [delay, fb, lp, body], kind: "guitar" };
+  }
+
+  vBass(f, midi, t, vel) {
+    const P = this.params.bass;
+    const out = this.ctx.createGain();
+    out.gain.value = 0;
+    const lp = this.ctx.createBiquadFilter();
+    lp.type = "lowpass"; lp.frequency.value = 180 + P.cutoff * 1500; lp.Q.value = 1 + P.cutoff * 6;
+    const oscs = [];
+    const o1 = this.ctx.createOscillator(); o1.type = "sawtooth"; o1.frequency.value = f;
+    const o2 = this.ctx.createOscillator(); o2.type = "sine"; o2.frequency.value = f / 2;
+    const g2 = this.ctx.createGain(); g2.gain.value = 0.15 + P.sub * 0.75;
+    const shaper = this.ctx.createWaveShaper();
+    const curve = new Float32Array(1024);
+    for (let i = 0; i < 1024; i += 1) {
+      const x = (i / 1023) * 2 - 1;
+      curve[i] = Math.tanh(x * (1 + P.drive * 5));
+    }
+    shaper.curve = curve;
+    o1.connect(lp); o2.connect(g2); g2.connect(lp);
+    lp.disconnect(); lp.connect(shaper); shaper.connect(out);
+    out.connect(this.master);
+    o1.start(t); o2.start(t); oscs.push(o1, o2);
+    out.gain.setValueAtTime(0, t);
+    out.gain.linearRampToValueAtTime(0.34 * vel, t + 0.012);
+    out.gain.setTargetAtTime(0.22 * vel, t + 0.03, 0.5);
+    return { out, oscs, nodes: [lp, g2, shaper], kind: "bass" };
+  }
+
+  vFlute(f, midi, t, vel) {
+    const P = this.params.flute;
+    const out = this.ctx.createGain();
+    out.gain.value = 0;
+    out.connect(this.master);
+    const o = this.ctx.createOscillator(); o.type = "sine"; o.frequency.value = f;
+    const o2 = this.ctx.createOscillator(); o2.type = "triangle"; o2.frequency.value = f * 2;
+    const g2 = this.ctx.createGain(); g2.gain.value = 0.06;
+    const lfo = this.ctx.createOscillator(); lfo.type = "sine"; lfo.frequency.value = 5.2;
+    const lfoGain = this.ctx.createGain(); lfoGain.gain.value = P.vibrato * 26;
+    lfo.connect(lfoGain); lfoGain.connect(o.detune);
+    const breath = this.noiseSource(t, 30);
+    const bp = this.ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = f * 2; bp.Q.value = 1.6;
+    const bg = this.ctx.createGain(); bg.gain.value = 0.004 + P.breath * 0.12;
+    breath.connect(bp); bp.connect(bg); bg.connect(out);
+    o.connect(out); o2.connect(g2); g2.connect(out);
+    o.start(t); o2.start(t); lfo.start(t);
+    out.gain.setValueAtTime(0, t);
+    out.gain.linearRampToValueAtTime(0.24 * vel, t + 0.02 + P.attack * 0.35);
+    out.gain.setTargetAtTime(0.19 * vel, t + 0.2, 0.4);
+    return { out, oscs: [o, o2, lfo], nodes: [g2, lfoGain, bp, bg], breath, kind: "flute" };
+  }
+
+  /* percussion: one-shot, keyed by which key you hit */
+  hit(midi, inst) {
+    const t = this.ctx.currentTime;
+    const n = inst.hits.length;
+    const idx = (((midi - 60) % n) + n) % n;
+    const out = this.ctx.createGain();
+    out.gain.value = 1;
+    out.connect(this.master);
+    if (inst.id === "tabla") this.tablaBol(idx, t, out);
+    else this.drumHit(idx, t, out);
+  }
+
+  tablaBol(idx, t, out) {
+    const P = this.params.tabla;
+    const sets = [
+      { f: 196, bend: 1.9, dec: 0.32, noise: 0.25, nf: 1400 }, // Dha
+      { f: 147, bend: 1.5, dec: 0.55, noise: 0.18, nf: 1100 }, // Dhin
+      { f: 392, bend: 1.2, dec: 0.14, noise: 0.5, nf: 3200 },  // Ta
+      { f: 330, bend: 1.1, dec: 0.3, noise: 0.22, nf: 2600 },  // Tin
+      { f: 110, bend: 1.3, dec: 0.4, noise: 0.1, nf: 700 },    // Ge
+      { f: 262, bend: 1.15, dec: 0.09, noise: 0.55, nf: 3800 },// Ke
+      { f: 440, bend: 1.05, dec: 0.12, noise: 0.45, nf: 4200 },// Na
+      { f: 175, bend: 1.4, dec: 0.5, noise: 0.12, nf: 900 },   // Tun
+    ];
+    const s = { ...sets[idx % sets.length] };
+    s.f *= P.pitch; s.dec *= P.ring; s.noise *= 0.3 + P.skin * 1.4;
+    const o = this.ctx.createOscillator(); o.type = "sine";
+    o.frequency.setValueAtTime(s.f * s.bend, t);
+    o.frequency.exponentialRampToValueAtTime(s.f, t + 0.05);
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.5, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + s.dec);
+    o.connect(g); g.connect(out); o.start(t); o.stop(t + s.dec + 0.05);
+    const n = this.noiseSource(t, s.dec);
+    const bp = this.ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = s.nf; bp.Q.value = 1.1;
+    const ng = this.ctx.createGain();
+    ng.gain.setValueAtTime(s.noise, t);
+    ng.gain.exponentialRampToValueAtTime(0.0001, t + Math.min(0.12, s.dec));
+    n.connect(bp); bp.connect(ng); ng.connect(out);
+    setTimeout(() => { try { out.disconnect(); } catch (e) {} }, (s.dec + 0.3) * 1000);
+  }
+
+  drumHit(idx, t, out) {
+    const P = this.params.drums || {};
+    const kit = P.kit || "tight";
+    const tune = kit === "deep" ? 0.82 : kit === "room" ? 0.95 : 1;
+    const tail = kit === "room" ? 1.5 : kit === "deep" ? 1.2 : 1;
+    const punch = 0.5 + (P.punch ?? 0.5);
+    const kill = (sec) => setTimeout(() => { try { out.disconnect(); } catch (e) {} }, sec * 1000);
+    if (idx === 0) { // kick
+      const o = this.ctx.createOscillator(); o.type = "sine";
+      o.frequency.setValueAtTime(150 * tune, t);
+      o.frequency.exponentialRampToValueAtTime(46 * tune, t + 0.09);
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.9 * punch, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.36 * tail);
+      o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.4); kill(0.6); return;
+    }
+    if (idx === 1) { // snare
+      const n = this.noiseSource(t, 0.25);
+      const hp = this.ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 1600;
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.5 * punch, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2 * tail);
+      n.connect(hp); hp.connect(g); g.connect(out);
+      const o = this.ctx.createOscillator(); o.type = "triangle"; o.frequency.value = 185;
+      const og = this.ctx.createGain();
+      og.gain.setValueAtTime(0.3, t); og.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+      o.connect(og); og.connect(out); o.start(t); o.stop(t + 0.15); kill(0.5); return;
+    }
+    if (idx === 2 || idx === 3) { // closed / open hat
+      const dec = idx === 2 ? 0.055 : 0.3;
+      const n = this.noiseSource(t, dec + 0.05);
+      const hp = this.ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 7500;
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.34, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dec);
+      n.connect(hp); hp.connect(g); g.connect(out); kill(dec + 0.4); return;
+    }
+    if (idx === 4 || idx === 5) { // toms
+      const f0 = (idx === 4 ? 180 : 320) * tune;
+      const o = this.ctx.createOscillator(); o.type = "sine";
+      o.frequency.setValueAtTime(f0, t);
+      o.frequency.exponentialRampToValueAtTime(f0 * 0.55, t + 0.25);
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.6, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.38);
+      o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.42); kill(0.6); return;
+    }
+    if (idx === 6) { // clap
+      for (let i = 0; i < 3; i += 1) {
+        const st = t + i * 0.012;
+        const n = this.noiseSource(st, 0.12);
+        const bp = this.ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 1800; bp.Q.value = 1.4;
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(0.36, st);
+        g.gain.exponentialRampToValueAtTime(0.0001, st + 0.1);
+        n.connect(bp); bp.connect(g); g.connect(out);
+      }
+      kill(0.6); return;
+    }
+    // rim
+    const o = this.ctx.createOscillator(); o.type = "square"; o.frequency.value = 420;
+    const bp = this.ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 900; bp.Q.value = 3;
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.3, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+    o.connect(bp); bp.connect(g); g.connect(out); o.start(t); o.stop(t + 0.1); kill(0.4);
+  }
+
+  noteOff(midi) {
+    const v = this.voices.get(midi);
+    if (!v || !this.ctx) return;
+    const t = this.ctx.currentTime;
+    const rel = this.releaseTime();
+    v.out.gain.cancelScheduledValues(t);
+    v.out.gain.setValueAtTime(Math.max(0.0001, v.out.gain.value), t);
+    v.out.gain.setTargetAtTime(0, t, Math.max(0.02, rel / 4));
+    (v.oscs || []).forEach((o) => { try { o.stop(t + rel + 0.15); } catch (e) {} });
+    setTimeout(() => {
+      try { v.out.disconnect(); } catch (e) {}
+      (v.nodes || []).forEach((n) => { try { n.disconnect(); } catch (e) {} });
+    }, (rel + 0.25) * 1000);
+    this.voices.delete(midi);
+  }
+
+  allOff() { [...this.voices.keys()].forEach((m) => this.noteOff(m)); }
+
+  setDrone(on, baseMidi) {
+    if (on === this.droneOn) return;
+    this.droneOn = on;
+    if (!this.ctx) return;
+    if (on) {
+      const t = this.ctx.currentTime;
+      [0, 7].forEach((interval, i) => {
+        const o = this.ctx.createOscillator();
+        o.type = "sawtooth";
+        o.frequency.value = midiToFreq(baseMidi - 12 + interval);
+        const filt = this.ctx.createBiquadFilter();
+        filt.type = "lowpass"; filt.frequency.value = 900;
+        const g = this.ctx.createGain();
+        g.gain.value = 0;
+        g.gain.setTargetAtTime(i === 0 ? 0.07 : 0.045, t, 0.2);
+        o.connect(filt); filt.connect(g); g.connect(this.master);
+        o.start(t);
+        this.droneNodes.push({ o, g });
+      });
+    } else {
+      const t = this.ctx.currentTime;
+      this.droneNodes.forEach(({ o, g }) => {
+        g.gain.setTargetAtTime(0, t, 0.12);
+        o.stop(t + 0.8);
+      });
+      this.droneNodes = [];
+    }
+  }
+
+  /* ── recording (one tap on the master bus, survives instrument switches) ── */
+
+  startRecording() {
+    if (!this.ctx || this.rec) return false;
+    const sr = this.ctx.sampleRate;
+    const tap = this.ctx.createScriptProcessor(2048, 1, 1);
+    const sink = this.ctx.createGain();
+    sink.gain.value = 0;
+    const chunks = [];
+    tap.onaudioprocess = (ev) => { chunks.push(new Float32Array(ev.inputBuffer.getChannelData(0))); };
+    this.bus.connect(tap);
+    tap.connect(sink);
+    sink.connect(this.ctx.destination);
+    this.rec = { tap, sink, chunks, sr, startedAt: Date.now() };
+    return true;
+  }
+
+  stopRecording() {
+    if (!this.rec) return null;
+    const { tap, sink, chunks, sr } = this.rec;
+    try { this.bus.disconnect(tap); } catch (e) {}
+    try { tap.disconnect(); sink.disconnect(); } catch (e) {}
+    tap.onaudioprocess = null;
+    this.rec = null;
+    const total = chunks.reduce((n, c) => n + c.length, 0);
+    if (!total) return null;
+    const data = new Float32Array(total);
+    let off = 0;
+    chunks.forEach((c) => { data.set(c, off); off += c.length; });
+    return encodeWav(data, sr);
+  }
+
+  isRecording() { return Boolean(this.rec); }
+  recordingSeconds() { return this.rec ? (Date.now() - this.rec.startedAt) / 1000 : 0; }
+}
+
+function encodeWav(samples, sampleRate) {
+  const buffer = new ArrayBuffer(44 + samples.length * 2);
+  const view = new DataView(buffer);
+  const writeStr = (offset, str) => { for (let i = 0; i < str.length; i += 1) view.setUint8(offset + i, str.charCodeAt(i)); };
+  writeStr(0, "RIFF");
+  view.setUint32(4, 36 + samples.length * 2, true);
+  writeStr(8, "WAVE");
+  writeStr(12, "fmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  writeStr(36, "data");
+  view.setUint32(40, samples.length * 2, true);
+  let o = 44;
+  for (let i = 0; i < samples.length; i += 1) {
+    const s = Math.max(-1, Math.min(1, samples[i]));
+    view.setInt16(o, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+    o += 2;
+  }
+  return new Blob([view], { type: "audio/wav" });
+}
+
+
+/* Pocket Studio: per-instrument play surfaces (fretboard, flute, tabla, drum kit). */
+
+const NOTE_NAMES = ["Sa", "re", "Re", "ga", "Ga", "Ma", "Ma#", "Pa", "dha", "Dha", "ni", "Ni"];
+const swaraName = (midi) => NOTE_NAMES[((midi % 12) + 12) % 12];
+
+/* ── fretboard: guitar and bass ─────────────────────────────── */
+
+const TUNINGS = {
+  guitar: { strings: [40, 45, 50, 55, 59, 64], frets: 12, thick: 1 },
+  bass: { strings: [28, 33, 38, 43], frets: 12, thick: 2.4 },
+};
+
+function renderFret(host, ctx) {
+  const cfg = TUNINGS[ctx.inst.id] || TUNINGS.guitar;
+  const wrap = document.createElement("div");
+  wrap.className = `fret-surface ${ctx.inst.id}`;
+  wrap.dataset.strings = String(cfg.strings.length);
+
+  const neck = document.createElement("div");
+  neck.className = "fret-neck";
+
+  const fretRow = document.createElement("div");
+  fretRow.className = "fret-wires";
+  for (let f = 1; f <= cfg.frets; f += 1) {
+    const wire = document.createElement("span");
+    wire.className = "fret-wire";
+    wire.style.left = `${(f / (cfg.frets + 1)) * 100}%`;
+    fretRow.appendChild(wire);
+    if ([3, 5, 7, 9, 12].includes(f)) {
+      const dot = document.createElement("span");
+      dot.className = "fret-dot";
+      dot.style.left = `${((f - 0.5) / (cfg.frets + 1)) * 100}%`;
+      fretRow.appendChild(dot);
+    }
+  }
+  neck.appendChild(fretRow);
+
+  const nut = document.createElement("span");
+  nut.className = "fret-nut";
+  neck.appendChild(nut);
+
+  const nums = document.createElement("div");
+  nums.className = "fret-nums";
+  [3, 5, 7, 9, 12].forEach((f) => {
+    const n = document.createElement("span");
+    n.className = "fret-num";
+    n.style.left = `${((f - 0.5) / (cfg.frets + 1)) * 100}%`;
+    n.textContent = String(f);
+    nums.appendChild(n);
+  });
+  neck.appendChild(nums);
+
+  const strings = document.createElement("div");
+  strings.className = "fret-strings";
+  const nodes = new Map();
+
+  cfg.strings.forEach((open, sIdx) => {
+    const line = document.createElement("div");
+    line.className = "string";
+    line.style.top = `${((sIdx + 0.5) / cfg.strings.length) * 100}%`;
+    line.style.height = `${Math.max(1.4, (cfg.thick || 1) * (1 + (cfg.strings.length - sIdx) * 0.22))}px`;
+    strings.appendChild(line);
+
+    for (let f = 0; f <= cfg.frets; f += 1) {
+      const cell = document.createElement("button");
+      cell.type = "button";
+      cell.className = "fret-cell";
+      cell.style.left = `${(f / (cfg.frets + 1)) * 100}%`;
+      cell.style.width = `${(1 / (cfg.frets + 1)) * 100}%`;
+      cell.style.top = `${(sIdx / cfg.strings.length) * 100}%`;
+      cell.style.height = `${100 / cfg.strings.length}%`;
+      const midi = open + f;
+      cell.dataset.midi = String(midi);
+      cell.setAttribute("aria-label", `${swaraName(midi)} string ${sIdx + 1} fret ${f}`);
+      nodes.set(midi, line);
+      const strike = (ev) => {
+        ev.preventDefault();
+        ctx.engine.noteOn(midi);
+        line.classList.add("ring");
+        setTimeout(() => line.classList.remove("ring"), 420);
+        ctx.display(midi, swaraName(midi));
+        cell.classList.add("hit");
+        setTimeout(() => cell.classList.remove("hit"), 160);
+      };
+      cell.addEventListener("pointerdown", async (ev) => {
+        await ctx.engine.start();
+        strike(ev);
+        cell.dataset.down = "1";
+      });
+      cell.addEventListener("pointerenter", (ev) => {
+        if (ev.buttons !== 1) return;
+        strike(ev);
+      });
+      const up = () => {
+        if (!cell.dataset.down) return;
+        delete cell.dataset.down;
+        ctx.engine.noteOff(midi);
+      };
+      cell.addEventListener("pointerup", up);
+      cell.addEventListener("pointercancel", up);
+      cell.addEventListener("pointerleave", up);
+      strings.appendChild(cell);
+    }
+  });
+
+  neck.appendChild(strings);
+  wrap.appendChild(neck);
+  const hint = document.createElement("div");
+  hint.className = "fret-foot";
+  hint.innerHTML = `<span>Tap a string to pluck, drag across to strum.</span><span class="now" data-now>—</span>`;
+  wrap.appendChild(hint);
+  host.appendChild(wrap);
+  ctx.setNodes(nodes);
+}
+
+/* ── flute: body with six finger holes ──────────────────────── */
+
+function renderFlute(host, ctx) {
+  const wrap = document.createElement("div");
+  wrap.className = "flute-surface";
+  const body = document.createElement("div");
+  body.className = "flute-body";
+  body.innerHTML = `<span class="flute-cap"></span><span class="flute-lip"></span><span class="flute-emb"></span>`;
+  const holes = [];
+  for (let h = 0; h < 6; h += 1) {
+    const hole = document.createElement("button");
+    hole.type = "button";
+    hole.className = "flute-hole";
+    hole.style.left = `${38 + h * 9.2}%`;
+    hole.setAttribute("aria-label", `Hole ${h + 1}`);
+    hole.innerHTML = `<span class="hole-rim"></span><span class="finger"></span>`;
+    body.appendChild(hole);
+    holes.push(hole);
+  }
+  wrap.appendChild(body);
+  const foot = document.createElement("div");
+  foot.className = "fret-foot";
+  foot.innerHTML = `<span>Hold the flute to blow, cover holes to change the note.</span><span class="now" data-now>—</span>`;
+  wrap.appendChild(foot);
+  host.appendChild(wrap);
+
+  let covered = new Array(6).fill(false);
+  let blowing = false;
+  let current = null;
+
+  const noteFor = () => {
+    const n = covered.filter(Boolean).length;
+    return ctx.baseMidi() + (6 - n);
+  };
+  const stop = () => {
+    if (current != null) ctx.engine.noteOff(current);
+    current = null;
+  };
+  const start = async () => {
+    if (blowing) return;
+    await ctx.engine.start();
+    blowing = true;
+    current = noteFor();
+    ctx.engine.noteOn(current);
+    body.classList.add("blowing");
+    ctx.display(current, swaraName(current));
+  };
+  const retune = () => {
+    const next = noteFor();
+    if (next === current) return;
+    if (current != null) ctx.engine.noteOff(current);
+    current = next;
+    ctx.engine.noteOn(current);
+    ctx.display(current, swaraName(current));
+  };
+  const setHole = (i, on) => {
+    covered[i] = on;
+    holes[i].classList.toggle("covered", on);
+    if (blowing) retune();
+  };
+
+  body.addEventListener("pointerdown", async (ev) => {
+    ev.preventDefault();
+    await start();
+  });
+  const release = () => {
+    blowing = false;
+    body.classList.remove("blowing");
+    stop();
+  };
+  window.addEventListener("pointerup", release);
+  window.addEventListener("pointercancel", release);
+
+  holes.forEach((hole, i) => {
+    hole.addEventListener("pointerdown", (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      setHole(i, !covered[i]);
+      if (!blowing) start();
+    });
+    hole.addEventListener("pointerenter", (ev) => {
+      if (ev.buttons !== 1) return;
+      setHole(i, true);
+    });
+  });
+
+  ctx.setNodes(new Map());
+  ctx.registerKeys((midi, down) => {
+    if (!down) { release(); return; }
+    void start();
+  });
+}
+
+/* ── tabla: two drums, zones per bol ────────────────────────── */
+
+const TABLA_ZONES = {
+  dayan: [
+    { bol: "Dha", x: 50, y: 39, r: 16 },
+    { bol: "Tin", x: 50, y: 7, r: 12 },
+    { bol: "Ta", x: 26, y: 31, r: 12 },
+    { bol: "Dhin", x: 74, y: 31, r: 12 },
+  ],
+  bayan: [
+    { bol: "Ge", x: 50, y: 38, r: 16 },
+    { bol: "Tun", x: 50, y: 7, r: 12 },
+    { bol: "Na", x: 25, y: 30, r: 12 },
+    { bol: "Ke", x: 75, y: 30, r: 12 },
+  ],
+};
+
+const TABLA_BOLS = ["Dha", "Dhin", "Ta", "Tin", "Ge", "Ke", "Na", "Tun"];
+
+function renderTabla(host, ctx) {
+  const wrap = document.createElement("div");
+  wrap.className = "tabla-surface";
+  const stage = document.createElement("div");
+  stage.className = "tabla-stage";
+
+  ["bayan", "dayan"].forEach((which) => {
+    const drum = document.createElement("div");
+    drum.className = `tabla-drum ${which}`;
+    drum.innerHTML = `<span class="shell"></span><span class="skin"></span><span class="syahi"></span><span class="rim"></span>`;
+    TABLA_ZONES[which].forEach((z) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `tabla-zone ${which}`;
+      btn.style.left = `${z.x}%`;
+      btn.style.top = `${z.y}%`;
+      btn.style.width = `${z.r * 2}%`;
+      btn.style.height = `${z.r * 2}%`;
+      btn.setAttribute("aria-label", z.bol);
+      btn.innerHTML = `<span class="zone-bol">${z.bol}</span>`;
+      const idx = TABLA_BOLS.indexOf(z.bol);
+      btn.addEventListener("pointerdown", async (ev) => {
+        ev.preventDefault();
+        await ctx.engine.start();
+        ctx.engine.noteOn(60 + idx);
+        ctx.display(60 + idx, z.bol);
+        btn.classList.add("hit");
+        drum.classList.add("struck");
+        setTimeout(() => { btn.classList.remove("hit"); drum.classList.remove("struck"); }, 150);
+      });
+      drum.appendChild(btn);
+      ctx.nodes.set(60 + idx, btn);
+    });
+    stage.appendChild(drum);
+  });
+
+  wrap.appendChild(stage);
+  const foot = document.createElement("div");
+  foot.className = "fret-foot";
+  foot.innerHTML = `<span>Strike a drum: each zone gives its own bol.</span><span class="now" data-now>—</span>`;
+  wrap.appendChild(foot);
+  host.appendChild(wrap);
+}
+
+/* ── drum kit: laid out as a kit ────────────────────────────── */
+
+const KIT_PIECES = [
+  { name: "Kick", kind: "kick", x: 50, y: 80, size: 1.34, index: 0 },
+  { name: "Snare", kind: "drum", x: 25, y: 64, size: 1.0, index: 1 },
+  { name: "Hi-hat", kind: "cymbal", x: 8, y: 44, size: 0.86, index: 2 },
+  { name: "Open hat", kind: "cymbal", x: 9, y: 18, size: 0.72, index: 3 },
+  { name: "Tom low", kind: "drum", x: 60, y: 36, size: 0.92, index: 4 },
+  { name: "Tom high", kind: "drum", x: 40, y: 28, size: 0.82, index: 5 },
+  { name: "Clap", kind: "pad", x: 50, y: 7, size: 0.8, index: 6 },
+  { name: "Rim", kind: "pad", x: 70, y: 11, size: 0.8, index: 7 },
+  { name: "Crash", kind: "cymbal", x: 24, y: 12, size: 0.96, index: -1 },
+  { name: "Ride", kind: "cymbal", x: 84, y: 30, size: 0.94, index: -1 },
+  { name: "Floor", kind: "drum", x: 84, y: 66, size: 1.02, index: -1 },
+];
+
+const KIT_COMPACT = {
+  "Kick": [50, 84, 1.05], "Snare": [23, 62, 0.82], "Hi-hat": [11, 40, 0.7],
+  "Open hat": [11, 14, 0.62], "Tom low": [63, 33, 0.78], "Tom high": [38, 22, 0.7],
+  "Clap": [50, 4, 0.62], "Rim": [74, 8, 0.62], "Crash": [26, 6, 0.72],
+  "Ride": [88, 24, 0.72], "Floor": [88, 60, 0.84],
+};
+
+function renderKit(host, ctx) {
+  const wrap = document.createElement("div");
+  wrap.className = "kit-surface";
+  const stage = document.createElement("div");
+  stage.className = "kit-stage";
+
+  const narrow = () => stage.clientWidth > 0 && stage.clientWidth < 560;
+  const place = (p) => {
+    const c = narrow() ? KIT_COMPACT[p.name] : null;
+    return c ? { x: c[0], y: c[1], size: c[2] } : p;
+  };
+  KIT_PIECES.forEach((piece) => {
+    const p = place(piece);
+    const el = document.createElement("button");
+    el.type = "button";
+    el.className = `kit-piece ${piece.kind}`;
+    el.dataset.piece = piece.name;
+    el.style.left = `${p.x}%`;
+    el.style.top = `${p.y}%`;
+    el.style.setProperty("--sz", String(p.size));
+    el.setAttribute("aria-label", piece.name);
+    el.innerHTML = `<span class="kit-name">${piece.name}</span>`;
+    if (piece.index >= 0) {
+      const idx = piece.index;
+      el.addEventListener("pointerdown", async (ev) => {
+        ev.preventDefault();
+        await ctx.engine.start();
+        ctx.engine.noteOn(60 + idx);
+        ctx.display(60 + idx, p.name);
+        el.classList.add("hit");
+        setTimeout(() => el.classList.remove("hit"), 160);
+      });
+      ctx.nodes.set(60 + idx, el);
+    } else {
+      el.addEventListener("pointerdown", (ev) => {
+        ev.preventDefault();
+        el.classList.add("hit");
+        setTimeout(() => el.classList.remove("hit"), 160);
+      });
+    }
+    stage.appendChild(el);
+  });
+
+  const layout = () => {
+    const w = stage.clientWidth || 900;
+    stage.style.setProperty("--u", `${Math.max(42, Math.min(126, w * 0.101))}px`);
+    stage.querySelectorAll(".kit-piece").forEach((el) => {
+      const base = KIT_PIECES.find((k) => k.name === el.dataset.piece);
+      const p = place(base);
+      el.style.left = `${p.x}%`;
+      el.style.top = `${p.y}%`;
+      el.style.setProperty("--sz", String(p.size));
+    });
+  };
+  layout();
+  if (!renderKit.bound) {
+    renderKit.bound = true;
+    window.addEventListener("resize", () => {
+      const st = document.querySelector(".kit-stage");
+      if (!st) return;
+      const w = st.clientWidth || 900;
+      st.style.setProperty("--u", `${Math.max(42, Math.min(126, w * 0.101))}px`);
+      st.querySelectorAll(".kit-piece").forEach((el) => {
+        const base = KIT_PIECES.find((k) => k.name === el.dataset.piece);
+        if (!base) return;
+        const c = w < 560 ? KIT_COMPACT[base.name] : null;
+        const p = c ? { x: c[0], y: c[1], size: c[2] } : base;
+        el.style.left = `${p.x}%`;
+        el.style.top = `${p.y}%`;
+        el.style.setProperty("--sz", String(p.size));
+      });
+    });
+  }
+
+  wrap.appendChild(stage);
+  const foot = document.createElement("div");
+  foot.className = "fret-foot";
+  foot.innerHTML = `<span>Hit the kit: every drum and cymbal is its own sound.</span><span class="now" data-now>—</span>`;
+  wrap.appendChild(foot);
+  host.appendChild(wrap);
+}
+
+/* ── dispatch ───────────────────────────────────────────────── */
+
+function renderSurface(host, ctx) {
+  if (ctx.inst.id === "guitar" || ctx.inst.id === "bass") return renderFret(host, ctx);
+  if (ctx.inst.id === "flute") return renderFlute(host, ctx);
+  if (ctx.inst.id === "tabla") return renderTabla(host, ctx);
+  if (ctx.inst.id === "drums") return renderKit(host, ctx);
+  return null;
+}
+
+
+/* Pocket Studio UI: instrument rack, per-instrument controls, keyboard and pads. */
+
+
+
+const engine = new HarmoniumEngine();
+const $ = (id) => document.getElementById(id);
+
+const SWARAS = [
+  { semi: 0, lat: "Sa", white: true },
+  { semi: 1, lat: "re♭", white: false },
+  { semi: 2, lat: "Re", white: true },
+  { semi: 3, lat: "ga♭", white: false },
+  { semi: 4, lat: "Ga", white: true },
+  { semi: 5, lat: "Ma", white: true },
+  { semi: 6, lat: "Ma♯", white: false },
+  { semi: 7, lat: "Pa", white: true },
+  { semi: 8, lat: "dha♭", white: false },
+  { semi: 9, lat: "Dha", white: true },
+  { semi: 10, lat: "ni♭", white: false },
+  { semi: 11, lat: "Ni", white: true },
+];
+
+const SCALES = [
+  { id: "C", label: "C", midi: 60 },
+  { id: "D", label: "D", midi: 62 },
+  { id: "G", label: "G", midi: 67 },
+  { id: "A", label: "A", midi: 69 },
+];
+
+const KEYMAP = {
+  z: 0, s: 1, x: 2, d: 3, c: 4, v: 5, g: 6, b: 7, h: 8, n: 9, j: 10, m: 11,
+  q: 12, "2": 13, w: 14, "3": 15, e: 16, r: 17, "5": 18, t: 19, "6": 20, y: 21, "7": 22, u: 23,
+};
+const PADKEYS = ["z", "x", "c", "v", "b", "n", "m", "q"];
+
+const state = {
+  scale: SCALES[0],
+  octave: 0,
+  compact: window.matchMedia("(max-width: 720px)").matches,
+  instrument: (() => { try { return localStorage.getItem("pocket-instrument") || "harmonium"; } catch { return "harmonium"; } })(),
+};
+
+const keyboard = $("keyboard");
+let keyNodes = new Map();
+let heldKeys = new Map();
+let recTimer = 0;
+let toastTimer = 0;
+let resizeBound = false;
+let keyOverride = null;
+
+const inst = () => instrumentById(state.instrument);
+const baseMidi = () => state.scale.midi + state.octave * 12;
+const swaraFor = (midi) => SWARAS[((midi % 12) + 12) % 12];
+
+function toast(msg) {
+  const node = $("toast");
+  node.textContent = msg;
+  node.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => node.classList.remove("show"), 1900);
+}
+
+/* ── instruments ── */
+
+function buildInstruments() {
+  const bar = $("instBar");
+  bar.textContent = "";
+  INSTRUMENTS.forEach((i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "inst-chip";
+    b.dataset.inst = i.id;
+    b.setAttribute("role", "tab");
+    b.setAttribute("aria-selected", String(i.id === state.instrument));
+    b.textContent = i.name;
+    b.addEventListener("click", () => selectInstrument(i.id));
+    bar.appendChild(b);
+  });
+}
+
+function selectInstrument(id) {
+  if (id === state.instrument) return;
+  state.instrument = id;
+  engine.setInstrument(id);
+  try { localStorage.setItem("pocket-instrument", id); } catch {}
+  paintInstrument();
+  const i = inst();
+  toast(`${i.name} · ${i.hint}`);
+}
+
+function paintInstrument() {
+  const i = inst();
+  document.body.dataset.inst = i.id;
+  [...document.querySelectorAll(".inst-chip")].forEach((c) => c.setAttribute("aria-selected", String(c.dataset.inst === i.id)));
+  $("panelTitle").textContent = i.name;
+  $("panelHint").textContent = i.hint;
+  $("brandSub").textContent = i.hint.toLowerCase();
+  $("scaleGroup").hidden = i.kind === "hits";
+  $("octGroup").hidden = i.kind === "hits";
+  $("hint").innerHTML = i.kind === "hits"
+    ? "Fire the pads with <kbd>Z</kbd><kbd>X</kbd><kbd>C</kbd><kbd>V</kbd><kbd>B</kbd><kbd>N</kbd><kbd>M</kbd><kbd>Q</kbd>"
+    : "Play with your keyboard: <kbd>Z</kbd><kbd>X</kbd><kbd>C</kbd>… lower octave, <kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd>… upper octave";
+  buildControls();
+  buildKeyboard();
+  paintDisplay();
+}
+
+/* ── per-instrument controls ── */
+
+function buildControls() {
+  const panel = $("panel");
+  panel.textContent = "";
+  (CONTROLS[state.instrument] || []).forEach((c) => {
+    const wrap = document.createElement("div");
+    wrap.className = "ctrl";
+    if (c.type === "toggle") {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "toggle";
+      btn.textContent = c.label;
+      btn.setAttribute("aria-pressed", String(Boolean(engine.instrumentParams(state.instrument)[c.key])));
+      btn.addEventListener("click", () => {
+        const on = btn.getAttribute("aria-pressed") !== "true";
+        btn.setAttribute("aria-pressed", String(on));
+        engine.setParam(c.key, on);
+        if (c.key === "drone") engine.setDrone(on, baseMidi());
+      });
+      wrap.appendChild(btn);
+      panel.appendChild(wrap);
+      return;
+    }
+    if (c.type === "select") {
+      const row = document.createElement("div");
+      row.className = "row";
+      row.innerHTML = `<span>${c.label}</span>`;
+      const sel = document.createElement("select");
+      c.options.forEach(([v, label]) => {
+        const o = document.createElement("option");
+        o.value = v; o.textContent = label;
+        if (engine.instrumentParams(state.instrument)[c.key] === v) o.selected = true;
+        sel.appendChild(o);
+      });
+      sel.addEventListener("change", () => engine.setParam(c.key, sel.value));
+      wrap.appendChild(row);
+      wrap.appendChild(sel);
+      panel.appendChild(wrap);
+      return;
+    }
+    const row = document.createElement("div");
+    row.className = "row";
+    const val = document.createElement("span");
+    val.className = "val";
+    const cur = engine.instrumentParams(state.instrument)[c.key] ?? c.value;
+    const show = () => { val.textContent = Number(cur).toFixed(2).replace(/0$/, ""); };
+    const input = document.createElement("input");
+    input.type = "range";
+    input.min = c.min; input.max = c.max; input.step = c.step; input.value = cur;
+    input.addEventListener("input", () => {
+      const v = parseFloat(input.value);
+      engine.setParam(c.key, v);
+      if (c.key === "sustain") engine.setSustain(v);
+      val.textContent = v.toFixed(2).replace(/0$/, "");
+    });
+    row.innerHTML = `<span>${c.label}</span>`;
+    row.appendChild(val);
+    show();
+    wrap.appendChild(row);
+    wrap.appendChild(input);
+    panel.appendChild(wrap);
+  });
+}
+
+/* ── keyboard ── */
+
+function buildKeyboard() {
+  const i = inst();
+  keyNodes = new Map();
+  keyOverride = null;
+  keyboard.textContent = "";
+  keyboard.className = `keyboard surface-${i.id}`;
+  keyboard.classList.toggle("perc", i.kind === "hits");
+
+  const surfaceCtx = {
+    inst: i,
+    engine,
+    baseMidi,
+    nodes: keyNodes,
+    setNodes(map) { keyNodes = map; },
+    registerKeys(cb) { keyOverride = cb; },
+    display(midi, label) {
+      $("disMain").textContent = label;
+      $("disSub").textContent = i.name;
+      $("nowPlaying").textContent = label;
+      const d = document.querySelector(".display");
+      d.classList.add("live");
+      clearTimeout(window.__disTimer);
+      window.__disTimer = setTimeout(() => d.classList.remove("live"), 700);
+    },
+  };
+  if (renderSurface(keyboard, surfaceCtx) !== null) return;
+
+  const octaves = state.compact ? 1 : 2;
+  const start = baseMidi();
+  const span = octaves * 12 + 1;
+  const notes = [];
+  for (let k = 0; k < span; k += 1) {
+    const midi = start + k;
+    notes.push({ midi, ...SWARAS[midi % 12] });
+  }
+  const inner = document.createElement("div");
+  inner.className = "keys";
+  const blacks = [];
+
+  notes.forEach((n) => {
+    const el = document.createElement("button");
+    el.type = "button";
+    el.className = `key ${n.white ? "white" : "black"}`;
+    el.dataset.midi = String(n.midi);
+    el.setAttribute("aria-label", n.lat);
+    const prim = document.createElement("span");
+    prim.className = "prim";
+    prim.textContent = n.lat;
+    el.appendChild(prim);
+    if (n.white) {
+      const hint = keyHint(n.midi);
+      if (hint) {
+        const tag = document.createElement("span");
+        tag.className = "sec";
+        tag.textContent = hint.toUpperCase();
+        el.appendChild(tag);
+      }
+    }
+    attachPointer(el, n.midi);
+    inner.appendChild(el);
+    keyNodes.set(n.midi, el);
+    if (!n.white) blacks.push(el);
+  });
+
+  if (i.id === "harmonium") {
+    const pump = document.createElement("span");
+    pump.className = "pump";
+    pump.setAttribute("aria-hidden", "true");
+    keyboard.appendChild(pump);
+  }
+  keyboard.appendChild(inner);
+  layoutBlacks(inner, blacks);
+  if (!resizeBound) {
+    resizeBound = true;
+    window.addEventListener("resize", () => {
+      const k = keyboard.querySelector(".keys");
+      if (k) layoutBlacks(k, [...k.querySelectorAll(".key.black")]);
+    });
+  }
+}
+
+function layoutBlacks(inner, blacks) {
+  if (!blacks.length) return;
+  const whites = [...inner.querySelectorAll(".key.white")];
+  if (!whites.length) return;
+  const w0 = whites[0].offsetWidth;
+  const bw = Math.max(22, Math.round(w0 * 0.62));
+  blacks.forEach((el) => {
+    const midi = Number(el.dataset.midi);
+    const prev = keyNodes.get(midi - 1);
+    if (!prev || !prev.classList.contains("white")) return;
+    const x = prev.offsetLeft + prev.offsetWidth - bw / 2;
+    el.style.width = `${bw}px`;
+    el.style.left = `${Math.round(x)}px`;
+  });
+}
+
+function buildPads(i) {
+  const wrap = document.createElement("div");
+  wrap.className = "pads";
+  i.hits.forEach((name, k) => {
+    const el = document.createElement("button");
+    el.type = "button";
+    el.className = "pad";
+    el.innerHTML = `<span class="pad-name">${name}</span><span class="pad-key">${PADKEYS[k].toUpperCase()}</span>`;
+    el.addEventListener("pointerdown", (ev) => {
+      ev.preventDefault();
+      flashPad(60 + k);
+      engine.noteOn(60 + k);
+    });
+    wrap.appendChild(el);
+    keyNodes.set(60 + k, el);
+  });
+  keyboard.appendChild(wrap);
+}
+
+function keyHint(midi) {
+  const off = midi - baseMidi();
+  return Object.keys(KEYMAP).find((k) => KEYMAP[k] === off) || "";
+}
+
+function flashPad(midi) {
+  const el = keyNodes.get(midi);
+  if (!el) return;
+  el.classList.add("down");
+  setTimeout(() => el.classList.remove("down"), 110);
+  $("nowPlaying").textContent = el.querySelector(".pad-name")?.textContent || "";
+  paintDisplay(midi);
+}
+
+function attachPointer(el, midi) {
+  el.addEventListener("pointerdown", async (ev) => {
+    ev.preventDefault();
+    try { el.setPointerCapture?.(ev.pointerId); } catch {}
+    await engine.start();
+    engine.noteOn(midi);
+    el.classList.add("down");
+    paintDisplay(midi);
+  });
+  const up = () => {
+    el.classList.remove("down");
+    engine.noteOff(midi);
+  };
+  el.addEventListener("pointerup", up);
+  el.addEventListener("pointercancel", up);
+  el.addEventListener("pointerleave", up);
+}
+
+function paintDisplay(midi) {
+  const i = inst();
+  const d = document.querySelector(".display");
+  if (i.kind === "hits") {
+    const el = midi != null ? keyNodes.get(midi) : null;
+    const hit = el ? el.querySelector(".pad-name")?.textContent || "" : "";
+    $("disMain").textContent = hit || "Ready";
+    $("disSub").textContent = i.name;
+    if (midi != null) {
+      d.classList.add("live");
+      clearTimeout(window.__disTimer);
+      window.__disTimer = setTimeout(() => d.classList.remove("live"), 700);
+    }
+    return;
+  }
+  const m = midi ?? baseMidi();
+  const sw = swaraFor(m);
+  $("disMain").textContent = sw.lat;
+  $("disSub").textContent = `${sw.lat} · Sa = ${state.scale.label}`;
+  $("nowPlaying").textContent = sw.lat;
+  if (midi != null) {
+    d.classList.add("live");
+    clearTimeout(window.__disTimer);
+    window.__disTimer = setTimeout(() => d.classList.remove("live"), 700);
+  }
+}
+
+/* ── computer keyboard ── */
+
+function wireComputerKeyboard() {
+  document.addEventListener("keydown", async (ev) => {
+    if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+    const tag = (document.activeElement && document.activeElement.tagName) || "";
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+    const k = ev.key.toLowerCase();
+    if (inst().kind === "hits") {
+      const pad = PADKEYS.indexOf(k);
+      if (pad < 0) return;
+      ev.preventDefault();
+      if (ev.repeat) return;
+      flashPad(60 + pad);
+      engine.noteOn(60 + pad);
+      return;
+    }
+    if (!(k in KEYMAP)) return;
+    ev.preventDefault();
+    if (ev.repeat || heldKeys.has(k)) return;
+    const midi = baseMidi() + KEYMAP[k];
+    heldKeys.set(k, midi);
+    await engine.start();
+    if (keyOverride) keyOverride(midi, true);
+    else engine.noteOn(midi);
+    keyNodes.get(midi)?.classList.add("down");
+    paintDisplay(midi);
+  });
+
+  document.addEventListener("keyup", (ev) => {
+    const k = ev.key.toLowerCase();
+    if (inst().kind === "hits") return;
+    const midi = heldKeys.get(k);
+    if (midi == null) return;
+    heldKeys.delete(k);
+    if (keyOverride) keyOverride(midi, false);
+    else engine.noteOff(midi);
+    keyNodes.get(midi)?.classList.remove("down");
+  });
+
+  window.addEventListener("blur", () => {
+    heldKeys.clear();
+    engine.allOff();
+    [...keyNodes.values()].forEach((el) => el.classList.remove("down"));
+  });
+}
+
+/* ── global controls ── */
+
+function buildScales() {
+  const wrap = $("scaleChips");
+  wrap.textContent = "";
+  SCALES.forEach((s) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip";
+    b.textContent = s.label;
+    b.setAttribute("aria-pressed", String(s.id === state.scale.id));
+    b.addEventListener("click", () => {
+      state.scale = s;
+      [...wrap.children].forEach((c) => c.setAttribute("aria-pressed", String(c.textContent === s.label)));
+      if (engine.droneOn) { engine.setDrone(false, 60); engine.setDrone(true, baseMidi()); }
+      buildKeyboard();
+      paintDisplay();
+    });
+    wrap.appendChild(b);
+  });
+}
+
+function wireGlobals() {
+  $("vol").addEventListener("input", (e) => engine.setVolume(parseInt(e.target.value, 10) / 100));
+  $("octDown").addEventListener("click", () => {
+    if (state.octave <= -2) return;
+    state.octave -= 1;
+    $("octLabel").textContent = String(state.octave);
+    engine.allOff(); buildKeyboard(); paintDisplay();
+  });
+  $("octUp").addEventListener("click", () => {
+    if (state.octave >= 2) return;
+    state.octave += 1;
+    $("octLabel").textContent = String(state.octave);
+    engine.allOff(); buildKeyboard(); paintDisplay();
+  });
+  $("helpBtn").addEventListener("click", () => { $("helpSheet").hidden = false; });
+  $("helpClose").addEventListener("click", () => { $("helpSheet").hidden = true; });
+  $("helpSheet").addEventListener("click", (e) => { if (e.target.id === "helpSheet") $("helpSheet").hidden = true; });
+
+  $("recBtn").addEventListener("click", async () => {
+    await engine.start();
+    const btn = $("recBtn");
+    if (!engine.isRecording()) {
+      engine.startRecording();
+      btn.classList.add("on");
+      $("recLabel").textContent = "0:00";
+      clearInterval(recTimer);
+      recTimer = setInterval(() => {
+        const s = Math.floor(engine.recordingSeconds());
+        $("recLabel").textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+      }, 250);
+    } else {
+      clearInterval(recTimer);
+      btn.classList.remove("on");
+      $("recLabel").textContent = "Record";
+      const blob = engine.stopRecording();
+      if (!blob) { toast("Nothing recorded"); return; }
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `pocket-studio-${Date.now()}.wav`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      toast("Recording saved");
+    }
+  });
+
+  window.addEventListener("resize", () => {
+    const compact = window.matchMedia("(max-width: 720px)").matches;
+    if (compact !== state.compact) { state.compact = compact; buildKeyboard(); }
+  });
+}
+
+function watchPump() {
+  setInterval(() => {
+    const kb = document.getElementById("keyboard");
+    if (!kb || !kb.querySelector(".pump")) return;
+    kb.classList.toggle("pumping", engine.voices.size > 0);
+  }, 120);
+}
+
+function boot() {
+  buildScales();
+  buildInstruments();
+  wireGlobals();
+  wireComputerKeyboard();
+  watchPump();
+  engine.setInstrument(state.instrument);
+  paintInstrument();
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
+  window.PocketStudio = {
+    engine,
+    state,
+    press: (m) => engine.noteOn(m),
+    release: (m) => engine.noteOff(m),
+    get voices() { return engine.voices.size; },
+    get controls() { return [...document.querySelectorAll("#panel .ctrl")].map((c) => c.textContent.trim()); },
+  };
+}
+
+boot();
+
+</script>
+</body>
+</html>
