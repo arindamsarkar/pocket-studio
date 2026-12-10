@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Harmonium — play a harmonium in your browser</title>
+<meta name="description" content="A browser harmonium: play with your keyboard or touch, Sa Re Ga Ma Pa Dha Ni with English or Bengali labels, several scales, sustain, drone and WAV recording. No upload, works offline.">
+<meta name="theme-color" content="#1b120d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header class="bar">
+  <div class="brand">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2.5" y="10" width="27" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 10V7.5h20V10M11 13v6M16 13v6M21 13v6" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+    <span class="t">Harmonium</span>
+  </div>
+  <div class="spacer"></div>
+  <div class="seg" id="scriptSeg" role="group" aria-label="Label language">
+    <button type="button" data-script="en" class="on">EN</button><button type="button" data-script="bn">বাংলা</button>
+  </div>
+  <button class="icon-btn" id="helpBtn" type="button" aria-label="Keyboard help" title="Keyboard help">?</button>
+  <button class="rec-btn" id="recBtn" type="button">
+    <span class="dot"></span><span id="recLabel">Record</span>
+  </button>
+</header>
+
+<main class="stage">
+  <div class="display" aria-hidden="true">
+    <span class="dis-bn" id="disBn">সা</span>
+    <span class="dis-lat" id="disLat">Sa · C</span>
+  </div>
+  <div class="console">
+  <div class="controls">
+    <div class="group">
+      <span class="glabel">Sa</span>
+      <div class="chips" id="scaleChips" role="group" aria-label="Scale"></div>
+    </div>
+    <div class="group wide">
+      <label class="glabel" for="vol">Volume</label>
+      <input id="vol" class="slider" type="range" min="0" max="100" value="72">
+    </div>
+    <div class="group wide">
+      <label class="glabel" for="sus">Sustain</label>
+      <input id="sus" class="slider" type="range" min="0" max="100" value="38">
+    </div>
+    <div class="group">
+      <span class="glabel">Drone</span>
+      <button class="toggle" id="droneBtn" type="button" aria-pressed="false">Off</button>
+    </div>
+    <div class="group octave">
+      <span class="glabel">Octave</span>
+      <div class="oct">
+        <button class="step" id="octDown" type="button" aria-label="Octave down">−</button>
+        <span id="octLabel">0</span>
+        <button class="step" id="octUp" type="button" aria-label="Octave up">+</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="instrument">
+    <div class="bellows" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="keyboard" id="keyboard" aria-label="Harmonium keyboard"></div>
+    <div class="keybed-foot">
+      <span class="hint" id="hint">Play with your keyboard: <kbd>Z</kbd><kbd>X</kbd><kbd>C</kbd>… lower octave, <kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd>… upper octave</span>
+      <span class="swara" id="swaraNow">—</span>
+    </div>
+  </div>
+  </div>
+</main>
+
+<div class="sheet" id="helpSheet" hidden>
+  <div class="sheet-card">
+    <h2>How to play</h2>
+    <div class="cols">
+      <div>
+        <h3>Computer keyboard</h3>
+        <p>Lower octave: <kbd>Z</kbd> <kbd>S</kbd> <kbd>X</kbd> <kbd>D</kbd> <kbd>C</kbd> <kbd>V</kbd> <kbd>G</kbd> <kbd>B</kbd> <kbd>H</kbd> <kbd>N</kbd> <kbd>J</kbd> <kbd>M</kbd></p>
+        <p>Upper octave: <kbd>Q</kbd> <kbd>2</kbd> <kbd>W</kbd> <kbd>3</kbd> <kbd>E</kbd> <kbd>R</kbd> <kbd>5</kbd> <kbd>T</kbd> <kbd>6</kbd> <kbd>Y</kbd> <kbd>7</kbd> <kbd>U</kbd></p>
+        <p>Hold several keys together for a chord. <kbd>Space</kbd> holds the drone.</p>
+      </div>
+      <div>
+        <h3>Phone</h3>
+        <p>Touch the keys. Multi-touch works, so you can hold Sa and play the tune above it. Use − / + to move an octave.</p>
+        <h3>Notes</h3>
+        <p>White keys are shuddha swaras: Sa Re Ga Ma Pa Dha Ni. Black keys are komal (♭) and teevra (♯). Switch the key labels between English and বাংলা with the EN / বাংলা buttons in the top bar.</p>
+      </div>
+    </div>
+    <button class="close" id="helpClose" type="button">Close</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
