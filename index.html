@@ -1014,10 +1014,7 @@ function flashPad(midi) {
   el.classList.add("down");
   setTimeout(() => el.classList.remove("down"), 110);
   $("nowPlaying").textContent = el.querySelector(".pad-name")?.textContent || "";
-  const d = document.querySelector(".display");
-  d.classList.add("live");
-  clearTimeout(window.__disTimer);
-  window.__disTimer = setTimeout(() => d.classList.remove("live"), 650);
+  paintDisplay(midi);
 }
 
 function attachPointer(el, midi) {
@@ -1040,14 +1037,25 @@ function attachPointer(el, midi) {
 
 function paintDisplay(midi) {
   const i = inst();
-  if (i.kind === "hits") return;
+  const d = document.querySelector(".display");
+  if (i.kind === "hits") {
+    const el = midi != null ? keyNodes.get(midi) : null;
+    const hit = el ? el.querySelector(".pad-name")?.textContent || "" : "";
+    $("disMain").textContent = hit || "Ready";
+    $("disSub").textContent = i.name;
+    if (midi != null) {
+      d.classList.add("live");
+      clearTimeout(window.__disTimer);
+      window.__disTimer = setTimeout(() => d.classList.remove("live"), 700);
+    }
+    return;
+  }
   const m = midi ?? baseMidi();
   const sw = swaraFor(m);
   $("disMain").textContent = sw.lat;
   $("disSub").textContent = `${sw.lat} · Sa = ${state.scale.label}`;
   $("nowPlaying").textContent = sw.lat;
   if (midi != null) {
-    const d = document.querySelector(".display");
     d.classList.add("live");
     clearTimeout(window.__disTimer);
     window.__disTimer = setTimeout(() => d.classList.remove("live"), 700);
