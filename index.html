@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Harmonium, piano, guitar, bass, flute, tabla and drums — play in your browser</title>
-<meta name="description" content="A browser harmonium: play with your keyboard or touch, Sa Re Ga Ma Pa Dha Ni with English or Bengali labels, several scales, sustain, drone and WAV recording. No upload, works offline.">
+<title>Pocket Studio — harmonium, piano, guitar, bass, flute, tabla, drums</title>
+<meta name="description" content="Pocket Studio: a browser instrument rack. Harmonium, piano, guitar, bass, flute, tabla and drums, with play with your keyboard or touch, Sa Re Ga Ma Pa Dha Ni with English or Bengali labels, several scales, sustain, drone and WAV recording. No upload, works offline.">
 <meta name="theme-color" content="#1b120d">
 
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij4KICA8cmVjdCB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCIgcng9IjI2IiBmaWxsPSIjMWIxMjBkIi8+CiAgPHJlY3QgeD0iMTQiIHk9IjQ2IiB3aWR0aD0iMTAwIiBoZWlnaHQ9IjQ2IiByeD0iOCIgZmlsbD0iIzJhMWExMSIgc3Ryb2tlPSIjZDlhNDQxIiBzdHJva2Utd2lkdGg9IjMiLz4KICA8ZyBmaWxsPSIjZjZlZmUwIj4KICAgIDxyZWN0IHg9IjIyIiB5PSI1NCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjMyIiByeD0iMyIvPgogICAgPHJlY3QgeD0iMzgiIHk9IjU0IiB3aWR0aD0iMTIiIGhlaWdodD0iMzIiIHJ4PSIzIi8+CiAgICA8cmVjdCB4PSI1NCIgeT0iNTQiIHdpZHRoPSIxMiIgaGVpZ2h0PSIzMiIgcng9IjMiLz4KICAgIDxyZWN0IHg9IjcwIiB5PSI1NCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjMyIiByeD0iMyIvPgogICAgPHJlY3QgeD0iODYiIHk9IjU0IiB3aWR0aD0iMTIiIGhlaWdodD0iMzIiIHJ4PSIzIi8+CiAgICA8cmVjdCB4PSIxMDIiIHk9IjU0IiB3aWR0aD0iNiIgaGVpZ2h0PSIzMiIgcng9IjMiLz4KICA8L2c+CiAgPGcgZmlsbD0iIzBmMDkwNiI+CiAgICA8cmVjdCB4PSIzMyIgeT0iNTQiIHdpZHRoPSI4IiBoZWlnaHQ9IjIwIiByeD0iMiIvPgogICAgPHJlY3QgeD0iNDkiIHk9IjU0IiB3aWR0aD0iOCIgaGVpZ2h0PSIyMCIgcng9IjIiLz4KICAgIDxyZWN0IHg9IjY1IiB5PSI1NCIgd2lkdGg9IjgiIGhlaWdodD0iMjAiIHJ4PSIyIi8+CiAgICA8cmVjdCB4PSI4MSIgeT0iNTQiIHdpZHRoPSI4IiBoZWlnaHQ9IjIwIiByeD0iMiIvPgogIDwvZz4KICA8Y2lyY2xlIGN4PSI2NCIgY3k9IjMwIiByPSI2IiBmaWxsPSIjZDlhNDQxIi8+CiAgPHBhdGggZD0iTTY0IDM2djgiIHN0cm9rZT0iI2Q5YTQ0MSIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPC9zdmc+Cg==">
@@ -414,7 +414,7 @@ body.script-bn .key .prim { font-family: "Noto Bengali", "Noto Sans Bengali", sy
 <header class="bar">
   <div class="brand">
     <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2.5" y="10" width="27" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 10V7.5h20V10M11 13v6M16 13v6M21 13v6" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
-    <span class="t">Harmonium</span>
+    <span class="t">Pocket Studio</span>
   </div>
   <div class="spacer"></div>
   <div class="seg" id="scriptSeg" role="group" aria-label="Label language">
@@ -1435,9 +1435,9 @@ boot();
 
 <script>
 (function(){try{var m={
-  "name": "Harmonium — play in your browser",
-  "short_name": "Harmonium",
-  "description": "A browser harmonium with Bengali swara labels, computer-keyboard and touch playing, drone, sustain and WAV recording. Works offline.",
+  "name": "Pocket Studio — play seven instruments",
+  "short_name": "Pocket Studio",
+  "description": "Pocket Studio: harmonium, piano, guitar, bass, flute, tabla and drums in one page. Keyboard and touch, English or Bengali labels, WAV recording. Works offline.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -1445,9 +1445,22 @@ boot();
   "background_color": "#140d09",
   "theme_color": "#140d09",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
   ]
 };m.icons=[{src:document.querySelector('link[rel=icon]').href,sizes:'any',type:'image/svg+xml',purpose:'any'}];m.start_url=location.href.split('?')[0];m.scope='./';var b=new Blob([JSON.stringify(m)],{type:'application/manifest+json'});var l=document.createElement('link');l.rel='manifest';l.href=URL.createObjectURL(b);document.head.appendChild(l);}catch(e){}})();
 </script>
