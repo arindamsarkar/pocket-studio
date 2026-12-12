@@ -1427,6 +1427,8 @@ function buildControls() {
 /* ── keyboard ── */
 
 function buildKeyboard() {
+  heldKeys.clear();
+  engine.allOff();
   const i = inst();
   keyNodes = new Map();
   keyOverride = null;
@@ -1622,8 +1624,18 @@ function wireComputerKeyboard() {
     ev.preventDefault();
     if (ev.repeat || heldKeys.has(k)) return;
     const midi = baseMidi() + KEYMAP[k];
-    heldKeys.set(k, midi);
-    await engine.start();
+    const press = {midi};
+    heldKeys.set(k, press);
+    try {
+      await engine.start();
+    } catch {
+      if (heldKeys.get(k) === press) {
+        heldKeys.delete(k);
+        toast("Audio could not start. Tap the instrument and try again.");
+      }
+      return;
+    }
+    if (heldKeys.get(k) !== press) return;
     if (keyOverride) keyOverride(midi, true);
     else engine.noteOn(midi);
     keyNodes.get(midi)?.classList.add("down");
@@ -1633,9 +1645,10 @@ function wireComputerKeyboard() {
   document.addEventListener("keyup", (ev) => {
     const k = ev.key.toLowerCase();
     if (inst().kind === "hits") return;
-    const midi = heldKeys.get(k);
-    if (midi == null) return;
+    const press = heldKeys.get(k);
+    if (!press) return;
     heldKeys.delete(k);
+    const {midi} = press;
     if (keyOverride) keyOverride(midi, false);
     else engine.noteOff(midi);
     keyNodes.get(midi)?.classList.remove("down");

@@ -1,6 +1,7 @@
 /* Pocket Studio: offline shell, and cleanup of older caches. */
-const CACHE = "pocket-studio-v3";
 const SHELL = new URL("./", self.registration.scope).href;
+const CACHE_PREFIX = "pocket-studio:" + SHELL + ":";
+const CACHE = CACHE_PREFIX + "v1";
 
 async function precache() {
   const cache = await caches.open(CACHE);
@@ -20,7 +21,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)));
+    await Promise.all(keys.filter((k) => k.startsWith(CACHE_PREFIX) && k !== CACHE).map((k) => caches.delete(k)));
     await self.clients.claim();
   })());
 });
